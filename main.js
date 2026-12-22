@@ -1,8 +1,9 @@
 /* global Engine */
-import { makeScene, SETS } from './scene.js?v=7';
-import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=7';
-import { initResults, setResultsGame } from './results.js?v=7';
-import { initLines, setLinesGame } from './lines.js?v=7';
+import { makeScene, SETS } from './scene.js?v=8';
+import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=8';
+import { initResults, setResultsGame } from './results.js?v=8';
+import { initLines, setLinesGame } from './lines.js?v=8';
+import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=8';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- the chosen game ----------
@@ -35,15 +36,17 @@ mq.addEventListener('change', theme); const mo = new MutationObserver(theme); mo
 // ---------- recorded match: positions every 0.04 s, in tenths of a millimetre ----------
 const MT = [[37, 8.292], [4, 9.293], [30, 10.404], [25, 11.608], [43, 12.610], [49, 13.678]]; let tape = null;
 class Tape {
-  constructor() { const F = () => new Float64Array(58); Object.assign(this, { x: F(), y: F(), z: F(), vx: F(), vy: F(), vz: F(), live: new Uint8Array(58).fill(1), out: [], t: 0, c: { mix: 8 } }); }
+  constructor() { const F = () => new Float64Array(58); Object.assign(this, { x: F(), y: F(), z: F(), vx: F(), vy: F(), vz: F(), live: new Uint8Array(58).fill(1), out: [], t: 0, V: 20, knocks: [], c: { mix: 8 } }); }
   step() {
     this.t += .001; for (const [n, s] of MT) if (this.t >= s && this.live[n - 1]) { this.live[n - 1] = 0; this.out.push(n); }
     const f = this.t / .04, i = Math.min(tape.length - 1, f | 0), j = Math.min(tape.length - 1, i + 1), u = Math.min(1, f - i), a = tape[i], b = tape[j];
-    for (let k = 0; k < 58; k++) { const o = k * 3, gone = b[o + 1] > 9000; if (gone && a[o + 1] > 9000) continue; ['x', 'y', 'z'].forEach((c, m) => { const d = gone ? 0 : b[o + m] - a[o + m]; this[c][k] = (a[o + m] + d * u) / 1e4; if (j > i) this['v' + c][k] = d / 400; }); }
+    for (let k = 0; k < 58; k++) { const o = k * 3, gone = b[o + 1] > 9000; if (gone && a[o + 1] > 9000) continue; ['x', 'y', 'z'].forEach((c, m) => { const d = gone ? 0 : b[o + m] - a[o + m]; this[c][k] = (a[o + m] + d * u) / 1e4; if (j > i) this['v' + c][k] = d / 400; });
+      const v = Math.hypot(this.vx[k], this.vy[k], this.vz[k]); if (this.sp && this.k0 != i && Math.abs(v - this.sp[k]) > .9) this.knocks.push(Math.abs(v - this.sp[k]), this.x[k], 0); if (this.k0 != i) (this.sp ??= new Float64Array(58))[k] = v; }
+    this.k0 = i;
   }
   get done() { return this.out.length > 5; }
   // hand over to the live physics so the balls can settle after the last one is drawn
-  sim() { const s = new sims[58]({ dp: 250, hpa: 1011, t0: 0, mix: 8, spread: .2, set: 7, seed: 1 }); for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'live']) s[k].set(this[k]); s.out = this.out; s.t = this.t; return s; }
+  sim() { const s = new sims[58]({ dp: 350, hpa: 1011, t0: 0, mix: 8, spread: .2, set: 7, seed: 1 }); for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'live']) s[k].set(this[k]); s.out = this.out; s.t = this.t; return s; }
 }
 
 // ---------- one draw ----------
@@ -64,6 +67,7 @@ const newSeed = () => { seed = 1 + Math.random() * 2e9 | 0; start(); };
 const setTwin = v => { twin = v; $('twin').setAttribute('aria-pressed', v); };
 $('new').onclick = newSeed; $('again').onclick = () => A instanceof Tape || A.taped ? watch() : start();
 $('twin').onclick = () => { setTwin(!twin); start(); }; $('trytwin').onclick = () => { setTwin(true); newSeed(); top(); };
+$('sound').onclick = () => { const v = !isOn(); setSound(v); $('sound').setAttribute('aria-pressed', v); $('sound').setAttribute('aria-label', v ? 'Turn sound off' : 'Turn sound on'); };
 $('fast').onclick = () => { speed = speed == 1 ? 4 : 1; $('fast').setAttribute('aria-pressed', speed > 1); };
 const panel = v => { $('panel').hidden = !v; $('set-open').setAttribute('aria-expanded', v); };
 $('set-open').onclick = () => panel($('panel').hidden); $('set-close').onclick = () => { panel(false); $('set-open').focus(); };
@@ -85,11 +89,12 @@ function advance(n) {
       if (rest > 3500) return; rest++; for (const s of [A, B]) if (s) { s.open = 1e9; s.V *= .9965; s.step(); } continue;
     }
     const a = A.out.length, b = B ? B.out.length : 0; if (!A.done) A.step(); if (B && !B.done) B.step();
-    if (A.out.length > a) { scene?.launch(A.out[a] - 1); trays(); } if (B && B.out.length > b) trays();
+    if (A.out.length > a) { scene?.launch(A.out[a] - 1); chime(a); trays(); } if (B && B.out.length > b) trays();
     if (A.done && (!B || B.done)) { over = true; result(); if (A instanceof Tape) { A = A.sim(); A.taped = true; } }
   }
 }
-let seen = true, slow = 0, n60 = 0; const io = new IntersectionObserver(e => seen = e.at(-1).isIntersecting, { rootMargin: '80px' }); io.observe($('view'));
+let seen = true, slow = 0, n60 = 0; const io = new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; hush(!seen); }, { rootMargin: '80px' }); io.observe($('view'));
+document.addEventListener('visibilitychange', () => hush(document.hidden || !seen));
 function frame(now) {
   requestAnimationFrame(frame); const raw = now - last; last = now; if (!seen) return; // rest while the machine is off screen
   if (raw < 200 && ++n60 > 40) { slow = slow * .97 + raw * .03; if (n60 > 160 && slow > 26) { scene?.lighter(); n60 = 0; slow = 0; } }
@@ -99,7 +104,8 @@ function frame(now) {
     if (over) $('gap').textContent = `The twin shares ${hits(A.out, B.out).length} of 6 numbers. It started one nanometre away.`;
     else { let s = 0, c = 0; for (let i = 0; i < N; i++) if (A.live[i] && B.live[i]) { s += Math.hypot(A.x[i] - B.x[i], A.y[i] - B.y[i], A.z[i] - B.z[i]); c++; } s /= c; $('gap').textContent = 'Twin is ' + (s < 1e-6 ? (s * 1e9).toFixed(2) + ' nanometres' : s < 1e-3 ? (s * 1e6).toFixed(0) + ' micrometres' : (s * 100).toFixed(1) + ' cm') + ' apart'; }
   }
-  scene?.draw(A, B, el / 1000, still ? 0 : 1, !idle && rest < 3000);
+  if (isOn()) { blower(idle || rest > 2500 ? 0 : A.V * Math.min(1, A.t)); knocks(A.knocks); } A.knocks.length = 0; if (B) B.knocks.length = 0;
+  scene?.draw(A, B, el / 1000, still ? 0 : 1, !idle && rest < 3000, speed);
 }
 
 // ---------- run nonstop ----------
@@ -121,7 +127,7 @@ $('run').onclick = () => {
 };
 
 // ---------- nanometre chart: average gap between two machines that start 1 nm apart, log10 metres, every 0.25 s ----------
-const TWIN = [-10.76, -6.7, -2.96, -2.14, -1.32, -0.88, -0.75, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.72, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73];
+const TWIN = [-10.76, -9.27, -8.52, -7.55, -5.89, -3.15, -1.06, -0.75, -0.73, -0.71, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.73, -0.72, -0.72, -0.72];
 { const sv = $('tw'), draw = () => { const w = sv.clientWidth, h = 260, l = 58, b = 30, x = s => l + s / 7.75 * (w - l - 6), y = v => 12 + (-v) / 13 * (h - b - 12), yb = y(Math.log10(.02)); let o = ''; for (const [v, t] of [[0, '1 m'], [-3, '1 mm'], [-6, '1 µm'], [-9, '1 nm']]) o += `<line x1="${l}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 12}" y="${y(v) + 5}" text-anchor="end">${t}</text>`; for (let s = 0; s < 8; s += 2) o += `<text x="${x(s)}" y="${h - 4}" text-anchor="middle">${s} s</text>`; o += `<line x1="${l}" x2="${w}" y1="${yb}" y2="${yb}" stroke="var(--soft)" stroke-dasharray="3 5"/><text x="${w}" y="${yb + 20}" text-anchor="end">half a ball apart</text><polyline fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${TWIN.map((v, i) => x(i * .25) + ',' + y(v)).join(' ')}"/>`; sv.innerHTML = o; }; const ro = new ResizeObserver(draw); ro.observe(sv); }
 
 // ---------- switch games ----------

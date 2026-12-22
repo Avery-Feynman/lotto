@@ -3,8 +3,11 @@
 A result is accepted when 2 sources agree and none disagree, or when at least 3 agree.
 Runs on draw nights only look for that night's result. The morning run also rechecks the
 newest stored draw of each game and retries anything still missing. Exits with an error on a split or if results stop arriving.
+
+Jackpots go in draws/jackpots.json. Amounts need 2 sources that agree. So do winner counts, and one site that
+always prints 0 winners is never asked. An uncertain count is stored as null, and the page then says nothing about it.
 """
-import collections, datetime as D, html, pathlib, re, subprocess, sys
+import collections, datetime as D, functools, html, json, pathlib, re, subprocess, sys
 
 DRAWS = pathlib.Path(__file__).resolve().parent.parent / 'draws'
 SIX = r'((?:\d{1,2}[ \-]+){5}\d{1,2})\b'
@@ -19,6 +22,7 @@ RETRY_DAYS = 14        # keep looking for a missing draw this long
 STALE_DAYS = 12        # long enough for the Christmas and Holy Week breaks
 
 
+@functools.lru_cache(None)
 def page(url):
     p = subprocess.run(['curl', '-sSL', '-m', '30', '--retry', '2', '-A', 'Mozilla/5.0 (lotto.feynmanstudio.com results check)', '-w', '\n%{http_code}', url],
                        capture_output=True, text=True, errors='replace')
@@ -66,6 +70,58 @@ def look_up(game, d):
     return None, 'split' if len(votes) > 1 else 'waiting'
 
 
+def jackpot(game, d, balls):
+    """Returns {'d', 'p' (pesos), 'w' (winners or None)} for one draw, or None if no two sources agree on the amount."""
+    src, nn = sources(game, d), game[1:]
+    line = '-'.join(f'0?{b}' for b in balls)
+    day = f'{d.strftime("%B").lower()}-{d.day}-{d.year}'
+    ask = {  # name: (address, pattern: amount, then winners where the site can be trusted on them)
+        'pcsodraw': ('https://www.pcsodraw.com/', rf'6/{nn}(?: JACKPOT)? \[(?P<w>\d+) win\] ₱ ?(?P<p>[\d,]+\.\d\d) : {d:%m/%d/%Y}'),
+        'lottopinas': (f'https://www.lottopinas.com/{d:%Y/%m}/pcso-lotto-result-today-{day}.html',
+                       rf'6/{nn} Winning Combinations?: ?{line} Jackpot Prize: (?:Php|₱) ?(?P<p>[\d,]+\.\d\d) Winners?: ?(?P<w>\d+)'),
+        'gma': (src['gma'][0], r'Jackpot Prize P(?P<p>[\d,]+\.\d\d)'),
+        'philnews': (src['philnews'][0], rf'{line} Jackpot Prize ₱(?P<p>[\d, ]+\.\d\d)'),
+    }
+    if 'lottopcso' in src:
+        ask['lottopcso'] = (src['lottopcso'][0], rf'{line} Jackpot Prize ₱(?P<p>[\d,]+\.\d\d) Jackpot Winner \(6 out of 6\) (?P<w>\d+)')
+    money, wins = {}, {}
+    for name, (url, pattern) in ask.items():
+        hit = re.search(pattern, page(url)[1], re.I)
+        if hit:
+            money[name] = float(re.sub(r'[ ,]', '', hit['p']))
+            if 'w' in hit.groupdict():
+                wins[name] = int(hit['w'])
+    print('  jackpot', money, 'winners', wins)
+    votes = collections.Counter(money.values()).most_common()
+    if not votes or votes[0][1] < 2 or len(votes) > 1 and votes[1][1] == votes[0][1]:
+        return None
+    pesos = votes[0][0]
+    agree = [w for name, w in wins.items() if money[name] == pesos]
+    return {'d': str(d), 'p': pesos, 'w': agree[0] if len(agree) > 1 and len(set(agree)) == 1 else None}
+
+
+def update_jackpots(full):
+    """Refreshes the newest draw's jackpot for each game. Never fails the run: results matter more."""
+    file, changed = DRAWS / 'jackpots.json', []
+    pots = json.loads(file.read_text()) if file.exists() else {}
+    for game in GAMES:
+        try:
+            day, *balls = (DRAWS / f'{game}.csv').read_text().split()[-1].split(',')
+            old = pots.get(game, {})
+            if old.get('d') == day and old.get('w') is not None and not full:
+                continue
+            print(f'6/{game[1:]}', day)
+            new = jackpot(game, D.date.fromisoformat(day), [int(b) for b in balls])
+            if new and new != old and not (old.get('d') == day and old.get('p') == new['p'] and new['w'] is None):
+                pots[game] = new
+                changed.append(f"6/{game[1:]} jackpot {new['p']:,.2f}, winners {'?' if new['w'] is None else new['w']}")
+        except Exception as e:
+            print('  jackpot skipped:', repr(e))
+    if changed:
+        file.write_text(json.dumps(pots, indent=1, sort_keys=True) + '\n')
+    return changed
+
+
 def update(game, now, full):
     """Returns (lines saved, problems)."""
     csv = DRAWS / f'{game}.csv'
@@ -108,6 +164,7 @@ def main():
             a, b = [], [f'6/{game[1:]}: {e!r}']
         changed += a
         problems += b
+    changed += update_jackpots(full)
     print('Saved:', changed or 'nothing new', '\nProblems:', problems or 'none')
     if len(sys.argv) > 2:
         pathlib.Path(sys.argv[1]).write_text('; '.join(changed))

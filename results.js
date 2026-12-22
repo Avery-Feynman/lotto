@@ -1,15 +1,18 @@
 // The Results section: tonight's draws, then the chosen game's latest result, past draws and number counts.
-import { GAMES, game, label, fmt, num, results, manila, nights, night, finder, drawTime } from './games.js?v=7';
+import { GAMES, game, label, fmt, num, results, manila, nights, night, finder, drawTime, jackpot, money } from './games.js?v=8';
 const $ = i => document.getElementById(i), day = { weekday: 'short', month: 'short', day: 'numeric' };
 export const balls = (n, win) => n.map(x => `<i class="on${win && win.includes(x) ? ' hit' : ''}">${x}</i>`).join('');
 let id = '658', real = [], find = null, shown = 12, span = 'all', open = () => {};
 
 // ---------- tonight ----------
+// Result sites show the last draw's jackpot as tonight's. If someone won it, tonight starts over, so say that instead
+const pot = (j, last) => !j || j.d != last || j.w == null ? '' : j.w ? `<strong>Starts over</strong><small>${money(j.p)} was won ${fmt(j.d, { weekday: 'long' })}</small>` : `<strong>${money(j.p)}+</strong><small>Nobody won ${fmt(j.d, { weekday: 'long' })}</small>`;
 export async function tonight() {
   const { day: t, hour } = manila(), dow = new Date(t + 'T00:00:00Z').getUTCDay(), on = GAMES.filter(g => g.days.includes(dow));
-  const rows = await Promise.all(on.map(async g => { try { return [g, (await results(g.id)).find(r => r.d == t)]; } catch (_) { return [g, null]; } }));
-  $('tonight').innerHTML = rows.map(([g, r]) => `<button data-g="${g.id}"><b>${label(g.id)}</b><span>${g.name}</span>${r ? `<span class="balls">${balls(r.n)}</span>` : `<em>${hour >= 21 ? 'Waiting for the result' : 'Draws at 9 PM'}</em>`}</button>`).join('');
-  $('today').textContent = fmt(t, { weekday: 'long', month: 'long', day: 'numeric' });
+  const rows = await Promise.all(on.map(async g => { try { const R = await results(g.id); return [g, R.find(r => r.d == t), await jackpot(g.id), R.at(-1).d]; } catch (_) { return [g, null]; } }));
+  $('tonight').innerHTML = rows.map(([g, r, j, last]) => `<button data-g="${g.id}"><b>${label(g.id)}</b><span>${g.name}</span>${r ? `<span class="balls">${balls(r.n)}</span>` : pot(j, last) + (hour >= 21 ? '<em>Waiting for the result</em>' : pot(j, last) ? '' : '<em>Draws at 9 PM</em>')}</button>`).join('');
+  $('potnote').hidden = !rows.some(([, r, j, last]) => !r && pot(j, last));
+  $('today').textContent = fmt(t, { weekday: 'long', month: 'long', day: 'numeric' }) + ', 9 PM';
   for (const b of $('tabs').children) b.classList.toggle('live', on.some(g => g.id == b.dataset.g));
 }
 
@@ -41,7 +44,7 @@ function next() {
 function render() {
   const r = real.at(-1); $('last').innerHTML = r.n.map(x => `<i class="on">${x}</i>`).join(''); $('lastday').textContent = fmt(r.d, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const y = $('hyear').value; $('hyear').innerHTML = '<option value="">All years</option>' + [...new Set(real.map(x => x.d.slice(0, 4)))].reverse().map(v => `<option>${v}</option>`).join(''); $('hyear').value = y || '';
-  next(); past(); counts();
+  next(); past(); counts(); const g = id; $('pot').textContent = ''; jackpot(g).then(j => { if (g == id && j?.d == r.d) $('pot').textContent = `Jackpot ₱${j.p.toLocaleString('en-US', { minimumFractionDigits: 2 })}${j.w == null ? '' : j.w ? `, won by ${j.w}` : ', no winner'}`; });
 }
 export async function setResultsGame(g) {
   const same = g == id && real.length; id = g; for (const b of $('tabs').children) { b.setAttribute('aria-selected', b.dataset.g == g); b.tabIndex = b.dataset.g == g ? 0 : -1; }
