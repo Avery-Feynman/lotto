@@ -8,19 +8,19 @@
  "theme_color": "#f5f5f7",
  "icons": [
   {
-   "src": "icon-v3-192.png",
+   "src": "icon-v4-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-v3-512.png",
+   "src": "icon-v4-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-v3-mask.png",
+   "src": "icon-v4-mask.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
