@@ -1,14 +1,15 @@
 /* global Engine */
-import { makeScene, SETS } from './scene.js?v=6';
-import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=6';
-import { initResults, setResultsGame } from './results.js?v=6';
-import { initLines, setLinesGame } from './lines.js?v=6';
+import { makeScene, SETS } from './scene.js?v=7';
+import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=7';
+import { initResults, setResultsGame } from './results.js?v=7';
+import { initLines, setLinesGame } from './lines.js?v=7';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- the chosen game ----------
 let id = '658', N = 58, Sim = Engine(58), real = [], find = null, total = '';
 const best = o => closest(real, o), sims = { 58: Sim };
 function list(keep) {
+  if (!real.length) { $('real').innerHTML = '<option value="all">Real draws not loaded</option>'; $('found').textContent = 'The real draws didn’t load. Check your connection and refresh.'; return; }
   const q = $('find').value.trim(), ok = (q ? find(q) : real.map((_, i) => i)).reverse();
   let h = q.length ? '' : `<option value="all">All ${total} real draws</option>`, y = 0;
   for (const i of ok) { const Y = real[i].d.slice(0, 4); if (Y != y) { h += (y ? '</optgroup>' : '') + `<optgroup label="${Y}">`; y = Y; } h += `<option value="${i}">${fmt(real[i].d)}:  ${real[i].n.map(p2).join(' ')}</option>`; }
@@ -102,14 +103,14 @@ function frame(now) {
 }
 
 // ---------- run nonstop ----------
-let ws = [], bn = 0, cnt, close; const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; }, pk = k => C(6, k) * C(N - 6, 6 - k) / C(N, 6);
+let ws = [], code = null, bn = 0, cnt, close; const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; }, pk = k => C(6, k) * C(N - 6, 6 - k) / C(N, 6);
 const luck = v => v >= 10 ? num(Math.round(v)) : v >= .1 ? v.toFixed(1) : v >= .001 ? v.toFixed(3) : v ? 'under 0.001' : '0';
 function bars() { const mx = Math.max(1, ...cnt), m = bn * (all() ? real.length : 1); $('bars').innerHTML = cnt.map((c, k) => `<div><span>${k} match${k == 1 ? '' : 'es'}</span><span>${num(c)} <small>luck: ${luck(m * pk(k))}</small></span><b style="--w:${c ? Math.max(1, 100 * c / mx) : 0}%"></b></div>`).join(''); }
-function stop() { ws.forEach(w => w.terminate()); ws = []; $('run').textContent = 'Run nonstop'; }
+function stop() { ws.forEach(w => w.terminate()); ws = []; if (code) URL.revokeObjectURL(code); code = null; $('run').textContent = 'Run nonstop'; }
 function resetBatch() { stop(); bn = 0; close = [-1]; cnt = Array(7).fill(0); bars(); $('bstat').textContent = 'Uses your settings and a fresh night each time.'; }
 $('run').onclick = () => {
   if (ws.length) return stop(); if (!real.length) return;
-  const url = URL.createObjectURL(new Blob([`const Sim=(${Engine})(${N});onmessage=e=>{let s=e.data.seed;for(;;){const a=new Sim({...e.data.c,seed:s});while(!a.done)a.step();postMessage(a.out);s=s*31+7|0}}`], { type: 'text/javascript' }));
+  const url = code = URL.createObjectURL(new Blob([`const Sim=(${Engine})(${N});onmessage=e=>{let s=e.data.seed;for(;;){const a=new Sim({...e.data.c,seed:s});while(!a.done)a.step();postMessage(a.out);s=s*31+7|0}}`], { type: 'text/javascript' }));
   $('run').textContent = 'Stop'; if (!bn) $('bstat').textContent = 'Running the first draws…';
   for (let i = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)); i > 0; i--) {
     const w = new Worker(url); w.onmessage = e => {
@@ -146,3 +147,6 @@ const hot = window.claude?.hot; hot?.snapshot?.(() => ({ c: cfg(), g: id })); if
 
 // ---------- bottom bar on phones and tablets ----------
 { const links = [...document.querySelectorAll('#bar a[href^="#"]')], parts = links.map(a => $(a.hash.slice(1))); const mark = () => { const y = innerHeight * .4; let k = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top <= y) k = i; }); links.forEach((a, i) => i == k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }; let t = 0; addEventListener('scroll', () => { t ||= requestAnimationFrame(() => { t = 0; mark(); }); }, { passive: true }); mark(); }
+
+// ---------- works offline after the first visit ----------
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});

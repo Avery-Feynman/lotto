@@ -1,6 +1,6 @@
 // The number lab page. The math is in stats.js; this file draws it.
-import * as S from './stats.js?v=6';
-import { GAMES, game, label, fmt, num, results, drawTime, watchDraws } from './games.js?v=6';
+import * as S from './stats.js?v=7';
+import { GAMES, game, label, fmt, num, results, drawTime, watchDraws } from './games.js?v=7';
 const $ = i => document.getElementById(i), pct = p => p < .001 ? 'less than 0.1%' : p < .1 ? (100 * p).toFixed(1) + '%' : Math.round(100 * p) + '%', one = v => v.toFixed(1);
 const ORDER = { 642: '2008-06-14', 645: '2008-06-16', 649: '2008-06-15' }; // earlier records are sorted, not in draw order
 let id = '658', all = [], span = 0, follow = null, redraw = [];
@@ -92,3 +92,5 @@ $('span').onclick = e => { const b = e.target.closest('button'); if (!b || !all.
 let wide = innerWidth; addEventListener('resize', () => { if (innerWidth == wide) return; wide = innerWidth; clearTimeout(open.t); open.t = setTimeout(() => redraw.forEach(f => f()), 120); });
 drawTime.addEventListener('news', e => { if (e.detail == id) open(id); });
 let g = location.hash.slice(1); if (!game(g)) try { g = localStorage.getItem('lotto-game'); } catch (_) {} open(game(g) ? g : '658'); watchDraws();
+
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});

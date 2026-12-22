@@ -14,6 +14,7 @@ Unofficial and not connected to PCSO. It can't predict a real draw.
 - `scene.js`: the 3D machine (uses three.js, in `three.module.min.js`)
 - `engine.js`: the physics
 - `draws/`: every real draw on file, one file per game. From about mid-2008 the balls are in draw order
+- `sw.js`: lets the site open offline. It always tries the network first
 - `hit.json`: recording of the simulated 6/58 draw that matched August 11, 2024
 - `tools/update_draws.py`: adds new results. GitHub runs it after each draw (`.github/workflows/draws.yml`)
 
@@ -21,4 +22,4 @@ Unofficial and not connected to PCSO. It can't predict a real draw.
 
 GitHub checks every 12 to 15 minutes from 9:11 to 10:59 PM Manila time, then a few times overnight and in the morning. A page that's already open looks for new results every few minutes after a draw. The script reads up to four result sites per game. It adds a draw only when two agree and none disagree, or when at least three agree. If they split, nothing is added and the run fails, so GitHub emails the owner.
 
-When you change any `.js` file, raise the `?v=` number everywhere it appears so browsers don't mix old and new files. Any push to `main` updates the live site. To run it on your computer: `python3 -m http.server`, then open http://localhost:8000.
+When you change any `.js` file, raise the `?v=` number everywhere it appears (and `NAME` and `V` in `sw.js`) so browsers don't mix old and new files. Any push to `main` updates the live site. To run it on your computer: `python3 -m http.server`, then open http://localhost:8000.
