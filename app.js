@@ -1,11 +1,16 @@
-/* global Engine, HIST, TWIN */
+/* global Engine */
 import { makeScene, SETS } from './scene.js';
 const $ = i => document.getElementById(i), Sim = Engine(), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const p2 = n => String(n).padStart(2, '0'), fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 // ---------- real draws ----------
-const AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.,:;()*+', real = [];
-for (let i = 0; i < HIST.length; i += 8) { const q = [...HIST.slice(i, i + 8)].map(c => AL.indexOf(c)); real.push({ d: new Date(2015, 0, 1 + q[0] * 64 + q[1]), n: q.slice(2) }); }
+// draws.csv holds every result, balls in draw order. tools/update_draws.py adds new ones after each draw.
+async function load() {
+  const url = 'draws.csv?t=' + Math.floor(Date.now() / 6e5); // skip copies older than 10 minutes
+  for (let i = 0; i < 3; i++) try { const r = await fetch(url); if (r.ok) return await r.text(); } catch (_) { await new Promise(f => setTimeout(f, 800)); }
+  $('stat').textContent = 'The real draws didn’t load. Check your connection and refresh.'; throw new Error('draws.csv did not load');
+}
+const real = (await load()).trim().split('\n').slice(1).map(l => { const [d, ...n] = l.trim().split(','), [y, m, k] = d.split('-').map(Number); return { d: new Date(y, m - 1, k), n: n.map(Number) }; });
 const total = real.length.toLocaleString('en-US'), hits = (a, b) => a.filter(n => b.includes(n));
 const best = o => { let b = -1, w = null; for (const r of real) { const h = hits(o, r.n).length; if (h >= b) { b = h; w = r; } } return [b, w]; };
 const words = real.map(r => r.d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toLowerCase().replace(/,/g, '').split(' '));
@@ -17,9 +22,9 @@ function list(keep) {
   if (!ok.length) h = '<option value="all">No draw found, comparing with all</option>';
   $('real').innerHTML = h + (y ? '</optgroup>' : '');
   if (keep != null && [...$('real').options].some(o => o.value == keep)) $('real').value = keep;
-  $('found').textContent = !q.length ? `${fmt(real[0].d)} to ${fmt(real.at(-1).d)}` : ok.length ? `${ok.length.toLocaleString('en-US')} draw${ok.length == 1 ? '' : 's'} found` : 'Try a month, a year, or numbers from 1 to 58';
+  $('found').textContent = !q.length ? `Updated through ${fmt(real.at(-1).d)}` : ok.length ? `${ok.length.toLocaleString('en-US')} draw${ok.length == 1 ? '' : 's'} found` : 'Try a month, a year, or numbers from 1 to 58';
 }
-list();
+list(); if ($('count')) $('count').textContent = total;
 
 // ---------- settings ----------
 const U = { dp: v => (+v).toFixed(1) + ' Pa', hpa: v => (+v).toFixed(1) + ' hPa', t0: v => '9:00:' + (v / 1000).toFixed(3).padStart(6, '0'), mix: v => v + ' s', spread: v => '±' + (+v).toFixed(2) + ' g' };
@@ -118,7 +123,8 @@ $('run').onclick = () => {
   }
 };
 
-// ---------- nanometre chart ----------
+// ---------- nanometre chart: average gap between two machines that start 1 nm apart, log10 metres, every 0.25 s ----------
+const TWIN = [-10.76, -6.7, -2.96, -2.14, -1.32, -0.88, -0.75, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.72, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73, -0.73];
 { const sv = $('tw'), draw = () => { const w = sv.clientWidth, h = 260, l = 58, b = 30, x = s => l + s / 7.75 * (w - l - 6), y = v => 12 + (-v) / 13 * (h - b - 12), yb = y(Math.log10(.02)); let o = ''; for (const [v, t] of [[0, '1 m'], [-3, '1 mm'], [-6, '1 µm'], [-9, '1 nm']]) o += `<line x1="${l}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 12}" y="${y(v) + 5}" text-anchor="end">${t}</text>`; for (let s = 0; s < 8; s += 2) o += `<text x="${x(s)}" y="${h - 4}" text-anchor="middle">${s} s</text>`; o += `<line x1="${l}" x2="${w}" y1="${yb}" y2="${yb}" stroke="var(--soft)" stroke-dasharray="3 5"/><text x="${w}" y="${yb + 20}" text-anchor="end">half a ball apart</text><polyline fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${TWIN.map((v, i) => x(i * .25) + ',' + y(v)).join(' ')}"/>`; sv.innerHTML = o; }; const ro = new ResizeObserver(draw); ro.observe(sv); }
 
 // ---------- start, keeping settings if the page reloads ----------

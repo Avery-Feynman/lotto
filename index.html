@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>6/58 draw machine simulator | Feynman Studio</title>
-<meta name="description" content="A free 3D simulator of an air-mix lottery machine. Run your own 6/58 draw and compare it with 1,666 real PCSO Ultra Lotto results. Unofficial.">
+<meta name="description" content="A free 3D simulator of an air-mix lottery machine. Run your own 6/58 draw and compare it with every real PCSO Ultra Lotto result since 2015. Unofficial.">
 <link rel="canonical" href="https://lotto.feynmanstudio.com/">
 <meta property="og:type" content="website"><meta property="og:title" content="Run your own 6/58 draw"><meta property="og:description" content="58 balls, one stream of air, real physics. Unofficial."><meta property="og:url" content="https://lotto.feynmanstudio.com/"><meta property="og:image" content="https://lotto.feynmanstudio.com/share-v2.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -72,7 +72,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 @media(max-width:760px){.cmp .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="cmp"><div class="wrap"><div>
-<h2>1,666 real draws. How close can you get?</h2>
+<h2><span id="count">1,666</span> real draws. How close can you get?</h2>
 <p class="soft">Every draw you run is checked against every real result since 2015, or just the one you pick.</p>
 <div class="pick"><div><label for="find">Find a draw</label><input id="find" type="search" placeholder="Aug 2024, or 12 47" autocomplete="off"></div><div><label for="real">Compare with</label><select id="real"></select></div><p id="found" class="soft" aria-live="polite"></p></div>
 <button class="btn" id="run">Run nonstop</button>
@@ -132,5 +132,5 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 </div></section>
 </main>
 <footer><div class="wrap"><span>Unofficial. Not connected to PCSO.</span><span>Made by <a href="https://feynmanstudio.com">Feynman Studio</a>, <a href="mailto:hello@feynmanstudio.com">hello@feynmanstudio.com</a></span></div></footer>
-<script src="engine.js"></script><script src="history.js"></script><script type="module" src="app.js"></script>
+<script src="engine.js"></script><script type="module" src="app.js?v=3"></script>
 </body></html>

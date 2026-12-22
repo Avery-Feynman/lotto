@@ -1,0 +1,35 @@
+name: Add new draws
+on:
+  schedule:            # UTC. Manila is 8 hours ahead, and draws are at 9 PM
+    - cron: '37 13,14,16,23 * * 0,2,5'
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['tools/**', '.github/workflows/draws.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: draws
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look for new results
+        run: python3 tools/update_draws.py /tmp/changed /tmp/problems
+      - name: Save and rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -s /tmp/changed ]; then echo "Nothing new"; exit 0; fi
+          git config user.name "Lotto results"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add draws.csv
+          git commit -m "New result: $(cat /tmp/changed)"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Report problems
+        run: |
+          if [ -s /tmp/problems ]; then cat /tmp/problems; exit 1; fi
