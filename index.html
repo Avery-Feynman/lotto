@@ -156,7 +156,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <button class="btn q" id="trytwin">See it with a twin</button></section>
 
 <section class="story"><h2>Lighter balls get a small edge.</h2>
-<div class="duo"><div><b>11.1%</b><span>chance for the lightest balls</span></div><div><b>9.9%</b><span>chance for the heaviest</span></div></div>
+<div class="duo"><div><b>11.0%</b><span>chance for the lightest balls</span></div><div><b>9.8%</b><span>chance for the heaviest</span></div></div>
 <p class="soft">Weight is the only thing that mattered. If you knew every ball’s exact weight and which set was loaded, the best line here would go from 1 in 40.5 million to about 1 in 27 million. PCSO picks the set at random, and the real 6/58 history shows no favorite number.</p></section>
 
 <section class="story"><h2>The winning machine never won again.</h2>
@@ -172,9 +172,9 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 </style>
 <section class="facts"><div class="wrap">
 <details><summary>The full test results</summary>
-<p>The first 20,000 simulated draws, each compared with the 1,665 real results on file at the time: 33.3 million comparisons. Three more real draws were added to the list afterwards. All tests on this page used 6/58.</p>
-<table><thead><tr><th>Matched</th><th>Simulator</th><th>Pure luck</th></tr></thead><tbody><tr><td>3 of 6</td><td>365,154</td><td>363,643</td></tr><tr><td>4 of 6</td><td>16,165</td><td>16,364</td></tr><tr><td>5 of 6</td><td>279</td><td>257</td></tr><tr><td>6 of 6</td><td>0</td><td>0.8</td></tr></tbody></table>
-<p>We also tried to improve the winning machine by breeding better ball weights on the 1,298 draws up to that night, then testing on the 367 that followed. Luck alone would put the improved machine between 0.6192 and 0.6223, so there is no real gain.</p>
+<p>We ran 20,000 draws on the current machine, version 2, and compared each one with all 1,668 real 6/58 results through December 20, 2026. That’s 33.4 million comparisons. One draw matched a real result exactly: January 24, 2025. Luck alone predicts about one.</p>
+<table><thead><tr><th>Matched</th><th>Simulator</th><th>Pure luck</th></tr></thead><tbody><tr><td>3 of 6</td><td>364,301</td><td>364,299</td></tr><tr><td>4 of 6</td><td>16,208</td><td>16,393</td></tr><tr><td>5 of 6</td><td>286</td><td>257</td></tr><tr><td>6 of 6</td><td>1</td><td>0.8</td></tr></tbody></table>
+<p>Before that, we tried to improve the version 1 machine that made the match above by breeding better ball weights on the 1,298 draws up to that night, then testing on the 367 that followed. Luck alone would put the improved machine between 0.6192 and 0.6223, so there is no real gain.</p>
 <table><thead><tr><th>Machine</th><th>Average matches on later draws</th></tr></thead><tbody><tr><td>Pure luck</td><td>0.6207</td></tr><tr><td>Winning machine</td><td>0.6211</td></tr><tr><td>Improved machine</td><td>0.6215</td></tr></tbody></table></details>
 <details><summary>What’s real and what’s assumed</summary>
 <table class="stack"><thead><tr><th>Part</th><th>Used here</th><th>Source</th></tr></thead><tbody>
@@ -211,7 +211,7 @@ button,select,summary,a{touch-action:manipulation;-webkit-tap-highlight-color:tr
 <style>
 #card{border:0;padding:16px;border-radius:30px;background:var(--card);color:var(--ink);width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 30px 80px -20px #000a}#card::backdrop{background:#0009;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#card img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 190px);aspect-ratio:4/5;margin:auto;border-radius:18px;background:#0b0b0d;-webkit-touch-callout:default}#card div{display:flex;gap:8px;margin-top:14px}#card .btn{flex:1;padding:0 12px;white-space:nowrap}#card .btn[hidden]{display:none}#cardsay{font-size:15px;margin-top:10px;text-align:center}#cardsay:empty{display:none}.sh{margin-top:10px;min-height:44px;font-size:15.5px;padding:0 20px}
 </style>
-<dialog id="card" aria-label="Your lines as a picture"><img id="cardimg" alt=""><p id="cardsay" aria-live="polite"></p><div><button class="btn" id="cardgo">Share</button><button class="btn q" id="cardsave">Save picture</button><button class="btn q" id="cardx">Close</button></div></dialog>
+<dialog id="card" aria-label="Your lines as a picture"><img id="cardimg" alt=""><p id="cardsay" aria-live="polite"></p><div><button class="btn" id="cardgo">Share</button><button class="btn q" id="cardsave">Save</button><button class="btn q" id="cardx">Close</button></div></dialog>
 <nav id="bar" aria-label="Sections"><a href="#top">Machine</a><a href="#results">Results</a><a href="#lines">Lines</a><a href="#compare">Compare</a><a href="lab.html">Lab</a></nav>
 <script src="engine.js?v=8"></script><script type="module" src="main.js?v=8"></script>
 </body></html>
