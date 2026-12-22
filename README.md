@@ -11,8 +11,8 @@ Unofficial and not connected to PCSO. It can't predict a real draw.
 - `lab.html`, `lab.js`: the number lab, eleven checks on the real draws
 - `stats.js`: the lab's math. Each check compares real draws with pure luck and was tested on simulated fair lotteries
 - `games.js`: the five games, their draw days, and loading results
-- `scene.js`: the 3D machine (uses three.js, in `three.module.min.js`)
-- `engine.js`: the physics, version 2 (bounce, grip, spin, and air that the balls slow down)
+- `scene.js`: the 3D machines (uses three.js, in `three.module.min.js`)
+- `engine.js`: the physics, version 3 (two machines; bounce, grip, spin, and air that the balls slow down)
 - `sound.js`: the blower, ball clicks and chimes, all made in the browser
 - `share.js`: turns saved lines into a picture
 - `draws/`: every real draw on file, one file per game. From about mid-2008 the balls are in draw order

@@ -1,14 +1,14 @@
 /* global Engine */
-import { makeScene, SETS } from './scene.js?v=12';
-import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=12';
-import { initResults, setResultsGame } from './results.js?v=12';
-import { initLines, setLinesGame } from './lines.js?v=12';
-import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=12';
+import { makeScene, SETS } from './scene.js?v=13';
+import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=13';
+import { initResults, setResultsGame } from './results.js?v=13';
+import { initLines, setLinesGame } from './lines.js?v=13';
+import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=13';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- the chosen game ----------
-let id = '658', N = 58, Sim = Engine(58), real = [], find = null, total = '';
-const best = o => closest(real, o), sims = { 58: Sim };
+let id = '658', N = 58, Sim = Engine(58, 'drum'), real = [], find = null, total = '';
+const best = o => closest(real, o), sims = { drum58: Sim }, make = (n, k) => sims[k + n] ??= Engine(n, k);
 function list(keep) {
   if (!real.length) { $('real').innerHTML = '<option value="all">Real draws not loaded</option>'; $('found').textContent = 'The real draws didn’t load. Check your connection and refresh.'; return; }
   const q = $('find').value.trim(), ok = (q ? find(q) : real.map((_, i) => i)).reverse();
@@ -36,7 +36,7 @@ mq.addEventListener('change', theme); const mo = new MutationObserver(theme); mo
 // ---------- recorded match: positions every 0.04 s, in tenths of a millimetre ----------
 const MT = [[37, 8.292], [4, 9.293], [30, 10.404], [25, 11.608], [43, 12.610], [49, 13.678]]; let tape = null;
 class Tape {
-  constructor() { const F = () => new Float64Array(58); Object.assign(this, { x: F(), y: F(), z: F(), vx: F(), vy: F(), vz: F(), live: new Uint8Array(58).fill(1), out: [], t: 0, V: 20, knocks: [], c: { mix: 8 } }); }
+  constructor() { const F = () => new Float64Array(58); Object.assign(this, { kind: 'classic', x: F(), y: F(), z: F(), vx: F(), vy: F(), vz: F(), live: new Uint8Array(58).fill(1), out: [], t: 0, V: 20, knocks: [], c: { mix: 8 } }); }
   step() {
     this.t += .001; for (const [n, s] of MT) if (this.t >= s && this.live[n - 1]) { this.live[n - 1] = 0; this.out.push(n); }
     const f = this.t / .04, i = Math.min(tape.length - 1, f | 0), j = Math.min(tape.length - 1, i + 1), u = Math.min(1, f - i), a = tape[i], b = tape[j];
@@ -46,7 +46,7 @@ class Tape {
   }
   get done() { return this.out.length > 5; }
   // hand over to the live physics so the balls can settle after the last one is drawn
-  sim() { const s = new sims[58]({ dp: 350, hpa: 1011, t0: 0, mix: 8, spread: .2, set: 7, seed: 1 }); for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'live']) s[k].set(this[k]); s.out = this.out; s.t = this.t; return s; }
+  sim() { const s = new (make(58, 'classic'))({ dp: 350, hpa: 1011, t0: 0, mix: 8, spread: .2, set: 7, seed: 1 }); for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'live']) s[k].set(this[k]); s.out = this.out; s.t = this.t; return s; }
 }
 
 // ---------- one draw ----------
@@ -54,7 +54,7 @@ let seed = 1 + Math.random() * 2e9 | 0, A, B = null, twin = false, speed = 1, ov
 const all = () => $('real').value == 'all', target = () => (all() ? near : real[+$('real').value]) || { n: [] };
 function slots(id, o) { const el = $(id); if (el.children.length != 6) el.innerHTML = '<i></i>'.repeat(6); [...el.children].forEach((e, i) => { e.textContent = o[i] ?? ''; e.className = o[i] ? 'on' + (target().n.includes(o[i]) ? ' hit' : '') : ''; }); }
 const trays = () => { slots('tray', A.out); if (B) slots('tray2', B.out); };
-function begin(a, b) { A = a; B = b; over = false; near = null; rest = 0; scene?.reset(); $('twinbox').hidden = !b; $('more').hidden = !!b; trays(); $('more').textContent = ''; }
+function begin(a, b) { A = a; B = b; over = false; near = null; rest = 0; scene?.shape(a.kind); scene?.reset(); $('twinbox').hidden = !b; $('more').hidden = !!b; trays(); $('more').textContent = ''; }
 function start(go = true) { idle = !go; begin(new Sim({ ...cfg(), seed }), twin ? new Sim({ ...cfg(), seed, nudge: 1e-9 }) : null); if (idle) $('stat').textContent = 'Ready when you are'; }
 function result() {
   if (!real.length) { $('stat').textContent = 'The real draws didn’t load. Refresh to compare.'; return; }
@@ -89,7 +89,7 @@ function advance(n) {
       if (rest > 3500) return; rest++; for (const s of [A, B]) if (s) { s.open = 1e9; s.V *= .9965; s.step(); } continue;
     }
     const a = A.out.length, b = B ? B.out.length : 0; if (!A.done) A.step(); if (B && !B.done) B.step();
-    if (A.out.length > a) { scene?.launch(A.out[a] - 1, A instanceof Tape ? 0 : N > 50 ? 1.2 : 5); chime(a); trays(); } if (B && B.out.length > b) trays();
+    if (A.out.length > a) { scene?.launch(A.out[a] - 1, A instanceof Tape ? 0 : A.kind == 'drum' ? 1.5 : 5); chime(a); trays(); } if (B && B.out.length > b) trays();
     if (A.done && (!B || B.done)) { over = true; result(); if (A instanceof Tape) { A = A.sim(); A.taped = true; } }
   }
 }
@@ -104,7 +104,7 @@ function frame(now) {
     if (over) $('gap').textContent = `The twin shares ${hits(A.out, B.out).length} of 6 numbers. It started one nanometre away.`;
     else { let s = 0, c = 0; for (let i = 0; i < N; i++) if (A.live[i] && B.live[i]) { s += Math.hypot(A.x[i] - B.x[i], A.y[i] - B.y[i], A.z[i] - B.z[i]); c++; } s /= c; $('gap').textContent = 'Twin is ' + (s < 1e-6 ? (s * 1e9).toFixed(2) + ' nanometres' : s < 1e-3 ? (s * 1e6).toFixed(0) + ' micrometres' : (s * 100).toFixed(1) + ' cm') + ' apart'; }
   }
-  if (isOn()) { blower(idle || rest > 2500 ? 0 : A.V * Math.min(1, A.t)); knocks(A.knocks); } A.knocks.length = 0; if (B) B.knocks.length = 0;
+  if (isOn()) { blower(idle || rest > 2500 ? 0 : A.V * Math.min(1, A.t / .4)); knocks(A.knocks); } A.knocks.length = 0; if (B) B.knocks.length = 0;
   scene?.draw(A, B, el / 1000, still ? 0 : 1, !idle && rest < 3000, speed);
 }
 
@@ -116,7 +116,7 @@ function stop() { ws.forEach(w => w.terminate()); ws = []; if (code) URL.revokeO
 function resetBatch() { stop(); bn = 0; close = [-1]; cnt = Array(7).fill(0); bars(); $('bstat').textContent = 'Uses your settings and a fresh night each time, without the wait between balls.'; }
 $('run').onclick = () => {
   if (ws.length) return stop(); if (!real.length) return;
-  const url = code = URL.createObjectURL(new Blob([`const Sim=(${Engine})(${N});onmessage=e=>{let s=e.data.seed;for(;;){const a=new Sim({...e.data.c,seed:s});while(!a.done)a.step();postMessage(a.out);s=s*31+7|0}}`], { type: 'text/javascript' }));
+  const url = code = URL.createObjectURL(new Blob([`const Sim=(${Engine})(${N},'${game(id).kind}');onmessage=e=>{let s=e.data.seed;for(;;){const a=new Sim({...e.data.c,seed:s});while(!a.done)a.step();postMessage(a.out);s=s*31+7|0}}`], { type: 'text/javascript' }));
   $('run').textContent = 'Stop'; if (!bn) $('bstat').textContent = 'Running the first draws…';
   for (let i = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)); i > 0; i--) {
     const w = new Worker(url); w.onmessage = e => {
@@ -127,7 +127,7 @@ $('run').onclick = () => {
 };
 
 // ---------- nanometre chart: average gap between two machines that start 1 nm apart, log10 metres, every 0.25 s ----------
-const TWIN = [-10.76, -9.27, -8.52, -7.55, -5.89, -3.15, -1.06, -0.75, -0.73, -0.71, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.72, -0.73, -0.72, -0.72, -0.72];
+const TWIN = [-10.76, -9.58, -8.17, -5.95, -3.36, -1.09, -0.65, -0.60, -0.60, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.60, -0.59, -0.59, -0.59];
 { const sv = $('tw'), draw = () => { const w = sv.clientWidth, h = 260, l = 58, b = 30, x = s => l + s / 7.75 * (w - l - 6), y = v => 12 + (-v) / 13 * (h - b - 12), yb = y(Math.log10(.02)); let o = ''; for (const [v, t] of [[0, '1 m'], [-3, '1 mm'], [-6, '1 µm'], [-9, '1 nm']]) o += `<line x1="${l}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 12}" y="${y(v) + 5}" text-anchor="end">${t}</text>`; for (let s = 0; s < 8; s += 2) o += `<text x="${x(s)}" y="${h - 4}" text-anchor="middle">${s} s</text>`; o += `<line x1="${l}" x2="${w}" y1="${yb}" y2="${yb}" stroke="var(--soft)" stroke-dasharray="3 5"/><text x="${w}" y="${yb + 20}" text-anchor="end">half a ball apart</text><polyline fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${TWIN.map((v, i) => x(i * .25) + ',' + y(v)).join(' ')}"/>`; sv.innerHTML = o; }; const ro = new ResizeObserver(draw); ro.observe(sv); }
 
 // ---------- switch games ----------
@@ -135,7 +135,7 @@ $('games').innerHTML = GAMES.map(g => `<button data-g="${g.id}"><b>6/${g.n}</b><
 $('games').onclick = e => { const b = e.target.closest('button'); if (b) setGame(b.dataset.g); };
 async function setGame(g, up) {
   if (up) top(); if (g == id && real.length) return;
-  id = g; N = game(g).n; Sim = sims[N] ??= Engine(N); real = []; if (g != '658' && ballset == 7) ballset = 1;
+  id = g; N = game(g).n; Sim = make(N, game(g).kind); real = []; if (g != '658' && ballset == 7) ballset = 1;
   for (const b of $('games').children) b.setAttribute('aria-pressed', b.dataset.g == g); for (const e of document.querySelectorAll('.gname')) e.textContent = label(g); $('nballs').textContent = N;
   document.title = `${label(g)} draw machine simulator | Feynman Studio`; try { localStorage.setItem('lotto-game', g); } catch (_) {}
   scene?.count(N); paintSets(); $('sets').lastChild.hidden = g != '658'; $('find').value = ''; $('find').placeholder = N < 47 ? 'Aug 2024, or 12 37' : 'Aug 2024, or 12 47'; setLinesGame(g); setResultsGame(g); start(!still); stop();

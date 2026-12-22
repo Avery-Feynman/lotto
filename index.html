@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-title" content="Lotto"><link rel="manifest" href="manifest.webmanifest?v=12"><link rel="apple-touch-icon" sizes="180x180" href="icon-v4-180.png">
+<meta name="apple-mobile-web-app-title" content="Lotto"><link rel="manifest" href="manifest.webmanifest?v=13"><link rel="apple-touch-icon" sizes="180x180" href="icon-v4-180.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Lotto draw machine simulator | Feynman Studio</title>
 <meta name="description" content="A free 3D lottery machine for PCSO 6/42, 6/45, 6/49, 6/55 and 6/58. Run your own draw, see the latest results, and save your lines to check them. Unofficial.">
 <link rel="canonical" href="https://lotto.feynmanstudio.com/">
-<meta property="og:type" content="website"><meta property="og:title" content="Run your own lotto draw"><meta property="og:description" content="Five PCSO games, one glass machine, real physics. Save your lines and see how they did. Unofficial."><meta property="og:url" content="https://lotto.feynmanstudio.com/"><meta property="og:image" content="https://lotto.feynmanstudio.com/share-v3.png"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><link rel="icon" href="icon.svg?v=12" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:title" content="Run your own lotto draw"><meta property="og:description" content="Five PCSO games, two clear machines, real physics. Save your lines and see how they did. Unofficial."><meta property="og:url" content="https://lotto.feynmanstudio.com/"><meta property="og:image" content="https://lotto.feynmanstudio.com/share-v3.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><link rel="icon" href="icon.svg?v=13" type="image/svg+xml">
 <style>
 @font-face{font-family:InterV;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#141416);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#66666b,#a1a1a6);--line:light-dark(#d9d9de,#2e2e32);--fill:light-dark(#e8e8ed,#242427);--gold:#ffc21a;--glass:light-dark(#ffffffb8,#1c1c1fb8)}
@@ -52,7 +52,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <div class="games" id="games" role="group" aria-label="Choose a game"></div>
 <h1>Run your own <span class="gname">6/58</span> draw</h1>
 <p class="sub soft"><span id="nballs">58</span> balls, one stream of air, real physics. Just for fun: it can’t predict PCSO results.</p>
-<div id="view"><canvas id="cv" role="img" aria-label="A glass, diamond-shaped lottery machine with numbered balls"></canvas><button id="sound" aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2l-4.8-4.1H4z"/><path class="w" d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.4a7.9 7.9 0 0 1 0 11.2"/><path class="x" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button></div>
+<div id="view"><canvas id="cv" role="img" aria-label="A clear lottery machine full of numbered balls"></canvas><button id="sound" aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2l-4.8-4.1H4z"/><path class="w" d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.4a7.9 7.9 0 0 1 0 11.2"/><path class="x" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button></div>
 <div class="row6" id="tray"></div>
 <p id="stat" aria-live="polite"></p><p id="more" class="soft"></p>
 <div id="twinbox" hidden><div class="row6" id="tray2"></div><p id="gap" class="soft"></p></div>
@@ -146,7 +146,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 </style>
 <div class="wrap" id="tests">
 <section class="story"><h2>32,662 draws. One perfect match.</h2>
-<p class="soft">That’s how long the first version of our 6/58 machine took to repeat a real result: August 11, 2024. Luck alone predicts a match about every 24,300 draws. The replay is the original recording.</p>
+<p class="soft">That’s how long the first version of our 6/58 machine took to repeat a real result: August 11, 2024. Luck alone predicts a match about every 24,300 draws. The replay shows that original machine.</p>
 <div class="row6"><i class="on hit">37</i><i class="on hit">4</i><i class="on hit">30</i><i class="on hit">25</i><i class="on hit">43</i><i class="on hit">49</i></div>
 <button class="btn" id="hit">Watch the match</button></section>
 
@@ -156,8 +156,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <button class="btn q" id="trytwin">See it with a twin</button></section>
 
 <section class="story"><h2>Lighter balls get a small edge.</h2>
-<div class="duo"><div><b>11.0%</b><span>chance for the lightest balls</span></div><div><b>9.8%</b><span>chance for the heaviest</span></div></div>
-<p class="soft">Weight is the only thing that mattered. If you knew every ball’s exact weight and which set was loaded, the best line here would go from 1 in 40.5 million to about 1 in 27 million. PCSO picks the set at random, and the real 6/58 history shows no favorite number.</p></section>
+<div class="duo"><div><b>10.7%</b><span>chance for the lightest balls</span></div><div><b>9.9%</b><span>chance for the heaviest</span></div></div>
+<p class="soft">Weight is the only thing that mattered. If you knew every ball’s exact weight and which set was loaded, the best line here would go from 1 in 40.5 million to about 1 in 31 million. PCSO picks the set at random, and the real 6/58 history shows no favorite number.</p></section>
 
 <section class="story"><h2>The winning machine never won again.</h2>
 <p class="soft">We froze the version 1 machine behind the match, down to every ball’s weight, and changed one tiny thing at a time.</p>
@@ -172,22 +172,22 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 </style>
 <section class="facts"><div class="wrap">
 <details><summary>The full test results</summary>
-<p>We ran 20,000 draws on the current machine, version 2, and compared each one with all 1,668 real 6/58 results through December 20, 2026. That’s 33.4 million comparisons. One draw matched a real result exactly: January 24, 2025. Luck alone predicts about one.</p>
-<table><thead><tr><th>Matched</th><th>Simulator</th><th>Pure luck</th></tr></thead><tbody><tr><td>3 of 6</td><td>364,301</td><td>364,299</td></tr><tr><td>4 of 6</td><td>16,208</td><td>16,393</td></tr><tr><td>5 of 6</td><td>286</td><td>257</td></tr><tr><td>6 of 6</td><td>1</td><td>0.8</td></tr></tbody></table>
+<p>We ran 40,000 draws on our round 6/58 drum and compared each one with all 1,668 real 6/58 results through December 20, 2026. That’s 66.7 million comparisons. None matched a real result exactly. Luck alone predicts one or two.</p>
+<table><thead><tr><th>Matched</th><th>Simulator</th><th>Pure luck</th></tr></thead><tbody><tr><td>3 of 6</td><td>728,008</td><td>728,597</td></tr><tr><td>4 of 6</td><td>32,829</td><td>32,787</td></tr><tr><td>5 of 6</td><td>520</td><td>514</td></tr><tr><td>6 of 6</td><td>0</td><td>1.6</td></tr></tbody></table>
 <p>Before that, we tried to improve the version 1 machine that made the match above by breeding better ball weights on the 1,298 draws up to that night, then testing on the 367 that followed. Luck alone would put the improved machine between 0.6192 and 0.6223, so there is no real gain.</p>
 <table><thead><tr><th>Machine</th><th>Average matches on later draws</th></tr></thead><tbody><tr><td>Pure luck</td><td>0.6207</td></tr><tr><td>Winning machine</td><td>0.6211</td></tr><tr><td>Improved machine</td><td>0.6215</td></tr></tbody></table></details>
 <details><summary>What’s real and what’s assumed</summary>
 <table class="stack"><thead><tr><th>Part</th><th>Used here</th><th>Source</th></tr></thead><tbody>
-<tr><td>Machine</td><td>One diamond-shaped chamber for every game</td><td>Not an exact match. PCSO’s recordings show a much taller diamond for 6/42, 6/45 and 6/49, and a round drum for 6/55 and 6/58</td></tr>
+<tr><td>Machines</td><td>A round drum for 6/55 and 6/58, a tall diamond for 6/42, 6/45 and 6/49. In both, balls leave through a tube that hangs down inside</td><td>Shapes seen in PCSO’s recordings of the December 18, 19 and 20, 2026 draws. The models are our own design</td></tr>
 <tr><td>Balls</td><td>40 mm table-tennis type</td><td>Smartplay’s MegaGem page. A 2009 report said 38 mm</td></tr>
 <tr><td>Bounce</td><td>25 cm back from a 30.5 cm drop</td><td>International table tennis standard: 24 to 26 cm</td></tr>
 <tr><td>Weight</td><td>2.8 g, up to 0.2 g either way</td><td>PCSO bidding document, 2021</td></tr>
 <tr><td>Ball sets</td><td>Six, one per color</td><td>Same document. Colors and individual weights here are made up</td></tr>
 <tr><td>Start</td><td>9:00 PM</td><td>PCSO schedule. The exact second isn’t published</td></tr>
-<tr><td>Blower</td><td>350 Pa, about 24 m/s of air</td><td>Assumed. No public figure found. Below about 180 Pa it can barely lift the balls</td></tr>
-<tr><td>Chamber</td><td>50 cm wide, 48 cm tall</td><td>Assumed</td></tr>
+<tr><td>Blower</td><td>350 Pa, about 24 m/s of air</td><td>Assumed. No public figure found.</td></tr>
+<tr><td>Size</td><td>Drum: 63 cm across. Diamond: about 50 cm wide, 79 cm tall</td><td>Estimated from the video by comparing with the balls</td></tr>
 <tr><td>Timing</td><td>First ball after about 13 s, then one about every 10 s for 6/55 and 6/58, and every 16 s for 6/42, 6/45 and 6/49</td><td>Timed on PCSO’s own recordings of the December 18, 19 and 20, 2026 draws. Our test runs mix for 8 s and wait only 1 s between balls, to save time</td></tr>
-<tr><td>Other games</td><td>The same machine and balls, just fewer of them</td><td>Assumed</td></tr>
+<tr><td>Mixing</td><td>Air from below in both machines</td><td>In PCSO’s video, the balls shoot straight up from the middle the moment mixing starts</td></tr>
 <tr><td>Physics</td><td>Balls bounce, grip, spin and curve. The balls slow the air jet and push it aside</td><td>Simplified. Turbulence and grip are assumed</td></tr></tbody></table></details>
 <details><summary>Where the real results come from</summary>
 <p>Published results from pcsodraw.com, compared draw by draw with LottoPCSO since 2022, with GMA News and PhilNews settling any differences. New results are added automatically after each 9 PM draw, once the sources agree. That’s often within the hour, but it can take longer.</p>
@@ -213,5 +213,5 @@ button,select,summary,a{touch-action:manipulation;-webkit-tap-highlight-color:tr
 </style>
 <dialog id="card" aria-label="Your lines as a picture"><img id="cardimg" alt=""><p id="cardsay" aria-live="polite"></p><div><button class="btn" id="cardgo">Share</button><button class="btn q" id="cardsave">Save</button><button class="btn q" id="cardx">Close</button></div></dialog>
 <nav id="bar" aria-label="Sections"><a href="#top">Machine</a><a href="#results">Results</a><a href="#lines">Lines</a><a href="#compare">Compare</a><a href="lab.html">Lab</a></nav>
-<script src="engine.js?v=12"></script><script type="module" src="main.js?v=12"></script>
+<script src="engine.js?v=13"></script><script type="module" src="main.js?v=13"></script>
 </body></html>
