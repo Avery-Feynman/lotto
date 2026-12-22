@@ -61,7 +61,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <label>Blower pressure<output id="o_dp"></output><input id="dp" type="range" min="200" max="600" step="0.1" value="350"></label>
 <label>Room pressure<output id="o_hpa"></output><input id="hpa" type="range" min="990" max="1025" step="0.1" value="1011"></label>
 <label>Start time<output id="o_t0"></output><input id="t0" type="range" min="0" max="1000" step="1" value="0"></label>
-<label>Mixing time<output id="o_mix"></output><input id="mix" type="range" min="3" max="20" step="0.5" value="8"></label>
+<label>Mixing time<output id="o_mix"></output><input id="mix" type="range" min="3" max="20" step="0.5" value="12"></label>
 <label>Ball weight spread<output id="o_spread"></output><input id="spread" type="range" min="0" max="1" step="0.05" value="0.2"></label>
 <div class="sets" id="sets" role="group" aria-label="Ball set"></div></div>
 </section>
@@ -178,7 +178,7 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 <table><thead><tr><th>Machine</th><th>Average matches on later draws</th></tr></thead><tbody><tr><td>Pure luck</td><td>0.6207</td></tr><tr><td>Winning machine</td><td>0.6211</td></tr><tr><td>Improved machine</td><td>0.6215</td></tr></tbody></table></details>
 <details><summary>What’s real and what’s assumed</summary>
 <table class="stack"><thead><tr><th>Part</th><th>Used here</th><th>Source</th></tr></thead><tbody>
-<tr><td>Machine</td><td>Diamond-shaped air-mix chamber</td><td>Smartplay MegaGem, the type the draw show is reported to use</td></tr>
+<tr><td>Machine</td><td>One diamond-shaped chamber for every game</td><td>Not an exact match. PCSO’s recordings show a much taller diamond for 6/42, 6/45 and 6/49, and a round drum for 6/55 and 6/58</td></tr>
 <tr><td>Balls</td><td>40 mm table-tennis type</td><td>Smartplay’s MegaGem page. A 2009 report said 38 mm</td></tr>
 <tr><td>Bounce</td><td>25 cm back from a 30.5 cm drop</td><td>International table tennis standard: 24 to 26 cm</td></tr>
 <tr><td>Weight</td><td>2.8 g, up to 0.2 g either way</td><td>PCSO bidding document, 2021</td></tr>
@@ -186,8 +186,8 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 <tr><td>Start</td><td>9:00 PM</td><td>PCSO schedule. The exact second isn’t published</td></tr>
 <tr><td>Blower</td><td>350 Pa, about 24 m/s of air</td><td>Assumed. No public figure found. Below about 180 Pa it can barely lift the balls</td></tr>
 <tr><td>Chamber</td><td>50 cm wide, 48 cm tall</td><td>Assumed</td></tr>
-<tr><td>Mixing</td><td>8 s, then at least 1 s between balls</td><td>Assumed</td></tr>
-<tr><td>Other games</td><td>The same machine and balls, just fewer of them</td><td>Assumed. PCSO is reported to use a different, two-chamber machine for Grand Lotto</td></tr>
+<tr><td>Timing</td><td>First ball after about 13 s, then one about every 10 s for 6/55 and 6/58, and every 16 s for 6/42, 6/45 and 6/49</td><td>Timed on PCSO’s own recordings of the December 18, 19 and 20, 2026 draws. Our test runs mix for 8 s and wait only 1 s between balls, to save time</td></tr>
+<tr><td>Other games</td><td>The same machine and balls, just fewer of them</td><td>Assumed</td></tr>
 <tr><td>Physics</td><td>Balls bounce, grip, spin and curve. The balls slow the air jet and push it aside</td><td>Simplified. Turbulence and grip are assumed</td></tr></tbody></table></details>
 <details><summary>Where the real results come from</summary>
 <p>Published results from pcsodraw.com, compared draw by draw with LottoPCSO since 2022, with GMA News and PhilNews settling any differences. New results are added automatically after each 9 PM draw, once the sources agree. That’s often within the hour, but it can take longer.</p>
@@ -213,5 +213,5 @@ button,select,summary,a{touch-action:manipulation;-webkit-tap-highlight-color:tr
 </style>
 <dialog id="card" aria-label="Your lines as a picture"><img id="cardimg" alt=""><p id="cardsay" aria-live="polite"></p><div><button class="btn" id="cardgo">Share</button><button class="btn q" id="cardsave">Save</button><button class="btn q" id="cardx">Close</button></div></dialog>
 <nav id="bar" aria-label="Sections"><a href="#top">Machine</a><a href="#results">Results</a><a href="#lines">Lines</a><a href="#compare">Compare</a><a href="lab.html">Lab</a></nav>
-<script src="engine.js?v=8"></script><script type="module" src="main.js?v=8"></script>
+<script src="engine.js?v=9"></script><script type="module" src="main.js?v=9"></script>
 </body></html>

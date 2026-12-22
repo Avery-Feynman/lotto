@@ -1,7 +1,7 @@
 // The five PCSO games, their real results, and Manila draw nights.
-export const GAMES = [ // days: 0 is Sunday
-  { id: '642', n: 42, name: 'Lotto', days: [2, 4, 6] }, { id: '645', n: 45, name: 'Mega Lotto', days: [1, 3, 5] }, { id: '649', n: 49, name: 'Super Lotto', days: [2, 4, 0] },
-  { id: '655', n: 55, name: 'Grand Lotto', days: [1, 3, 6] }, { id: '658', n: 58, name: 'Ultra Lotto', days: [2, 5, 0] }];
+export const GAMES = [ // days: 0 is Sunday. gap: seconds from one ball to the next opening of the tube, timed on PCSO's own recordings of December 18 to 20, 2026
+  { id: '642', n: 42, name: 'Lotto', days: [2, 4, 6], gap: 15.4 }, { id: '645', n: 45, name: 'Mega Lotto', days: [1, 3, 5], gap: 15.4 }, { id: '649', n: 49, name: 'Super Lotto', days: [2, 4, 0], gap: 15.4 },
+  { id: '655', n: 55, name: 'Grand Lotto', days: [1, 3, 6], gap: 9.5 }, { id: '658', n: 58, name: 'Ultra Lotto', days: [2, 5, 0], gap: 9.5 }];
 export const game = id => GAMES.find(g => g.id == id), label = id => id[0] + '/' + id.slice(1);
 const local = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 export const fmt = (iso, o = { month: 'short', day: 'numeric', year: 'numeric' }) => local(iso).toLocaleDateString('en-US', o);

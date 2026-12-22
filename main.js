@@ -1,9 +1,9 @@
 /* global Engine */
-import { makeScene, SETS } from './scene.js?v=8';
-import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=8';
-import { initResults, setResultsGame } from './results.js?v=8';
-import { initLines, setLinesGame } from './lines.js?v=8';
-import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=8';
+import { makeScene, SETS } from './scene.js?v=9';
+import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=9';
+import { initResults, setResultsGame } from './results.js?v=9';
+import { initLines, setLinesGame } from './lines.js?v=9';
+import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=9';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- the chosen game ----------
@@ -23,7 +23,7 @@ function list(keep) {
 // ---------- settings ----------
 const U = { dp: v => (+v).toFixed(1) + ' Pa', hpa: v => (+v).toFixed(1) + ' hPa', t0: v => '9:00:' + (v / 1000).toFixed(3).padStart(6, '0'), mix: v => v + ' s', spread: v => '±' + (+v).toFixed(2) + ' g' };
 let ballset = 1;
-const cfg = () => ({ ...Object.fromEntries(Object.keys(U).map(k => [k, +$(k).value])), set: ballset });
+const cfg = () => ({ gap: game(id).gap, ...Object.fromEntries(Object.keys(U).map(k => [k, +$(k).value])), set: ballset });
 const labels = () => { for (const k in U) { const e = $(k); $('o_' + k).textContent = U[k](e.value); e.style.setProperty('--p', 100 * (e.value - e.min) / (e.max - e.min) + '%'); } };
 $('sets').innerHTML = SETS.map(([n, c], i) => `<button data-s="${i + 1}" style="--c:${c}" aria-label="${n} balls"></button>`).join('') + '<button class="lk" data-s="7">Winning set</button>';
 const paintSets = () => { for (const b of $('sets').children) b.setAttribute('aria-pressed', b.dataset.s == ballset); scene?.set(SETS[ballset - 1]?.[1] || '#ffd98a'); };
@@ -89,7 +89,7 @@ function advance(n) {
       if (rest > 3500) return; rest++; for (const s of [A, B]) if (s) { s.open = 1e9; s.V *= .9965; s.step(); } continue;
     }
     const a = A.out.length, b = B ? B.out.length : 0; if (!A.done) A.step(); if (B && !B.done) B.step();
-    if (A.out.length > a) { scene?.launch(A.out[a] - 1); chime(a); trays(); } if (B && B.out.length > b) trays();
+    if (A.out.length > a) { scene?.launch(A.out[a] - 1, A instanceof Tape ? 0 : N > 50 ? 1.2 : 5); chime(a); trays(); } if (B && B.out.length > b) trays();
     if (A.done && (!B || B.done)) { over = true; result(); if (A instanceof Tape) { A = A.sim(); A.taped = true; } }
   }
 }
@@ -113,7 +113,7 @@ let ws = [], code = null, bn = 0, cnt, close; const C = (n, k) => { let r = 1; f
 const luck = v => v >= 10 ? num(Math.round(v)) : v >= .1 ? v.toFixed(1) : v >= .001 ? v.toFixed(3) : v ? 'under 0.001' : '0';
 function bars() { const mx = Math.max(1, ...cnt), m = bn * (all() ? real.length : 1); $('bars').innerHTML = cnt.map((c, k) => `<div><span>${k} match${k == 1 ? '' : 'es'}</span><span>${num(c)} <small>luck: ${luck(m * pk(k))}</small></span><b style="--w:${c ? Math.max(1, 100 * c / mx) : 0}%"></b></div>`).join(''); }
 function stop() { ws.forEach(w => w.terminate()); ws = []; if (code) URL.revokeObjectURL(code); code = null; $('run').textContent = 'Run nonstop'; }
-function resetBatch() { stop(); bn = 0; close = [-1]; cnt = Array(7).fill(0); bars(); $('bstat').textContent = 'Uses your settings and a fresh night each time.'; }
+function resetBatch() { stop(); bn = 0; close = [-1]; cnt = Array(7).fill(0); bars(); $('bstat').textContent = 'Uses your settings and a fresh night each time, without the wait between balls.'; }
 $('run').onclick = () => {
   if (ws.length) return stop(); if (!real.length) return;
   const url = code = URL.createObjectURL(new Blob([`const Sim=(${Engine})(${N});onmessage=e=>{let s=e.data.seed;for(;;){const a=new Sim({...e.data.c,seed:s});while(!a.done)a.step();postMessage(a.out);s=s*31+7|0}}`], { type: 'text/javascript' }));
@@ -122,7 +122,7 @@ $('run').onclick = () => {
     const w = new Worker(url); w.onmessage = e => {
       if (e.data.length < 6) return; bn++; if (all()) for (const q of real) cnt[hits(e.data, q.n).length]++; else cnt[hits(e.data, target().n).length]++;
       const b = best(e.data); if (b[0] > close[0]) close = b; bars(); $('bstat').textContent = `${num(bn)} draw${bn == 1 ? '' : 's'} so far. Closest: ${close[0]} of 6, on ${fmt(close[1].d)}.`;
-    }; w.postMessage({ c: cfg(), seed: Math.random() * 2e9 | 0 }); ws.push(w);
+    }; w.postMessage({ c: { ...cfg(), gap: 1 }, seed: Math.random() * 2e9 | 0 }); ws.push(w);
   }
 };
 

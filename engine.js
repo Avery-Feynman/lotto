@@ -69,7 +69,7 @@ function Engine(N = 58) {
     if (!live[i]) continue; if (op && cap < 0 && y[i] > H - R - .012 && x[i] * x[i] + z[i] * z[i] < .0009) { cap = i; continue; }
     for (const p of PL) { const q = x[i] * p[0] + y[i] * p[1] + z[i] * p[2] + R - p[3]; if (q > 0) { x[i] -= q * p[0]; y[i] -= q * p[1]; z[i] -= q * p[2]; this.hit(i, -1, p[0], p[1], p[2], 1 / m[i], 0); } }
    }
-   if (cap >= 0) { live[cap] = 0; this.out.push(cap + 1); this.last = { i: cap, t: this.t }; this.open = this.t + 1; } this.t += dt;
+   if (cap >= 0) { live[cap] = 0; this.out.push(cap + 1); this.last = { i: cap, t: this.t }; this.open = this.t + (c.gap ?? 1); } this.t += dt;
   }
   get done() { return this.out.length > 5 || this.t > 150; }
  };

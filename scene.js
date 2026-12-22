@@ -1,5 +1,5 @@
 // The 3D machine: glass chamber, metal base and 58 numbered balls. Positions come from the physics in app.js.
-import * as T from './three.module.min.js?v=8';
+import * as T from './three.module.min.js?v=9';
 const R = .02, H = .24, N = 58;
 export const SETS = [['White', '#ffffff'], ['Yellow', '#ffe07a'], ['Pink', '#ffb3c7'], ['Blue', '#a9ccff'], ['Orange', '#ffc08a'], ['Green', '#b5e6b0']];
 
@@ -81,7 +81,7 @@ export function makeScene(canvas) {
     lighter() { if (sharp > 1.25) sharp = 1.25; else if (sharp > 1) sharp = 1; else gl.shadowMap.enabled = key.castShadow = false; fit(); },
     count(k) { n = k; fly = []; },
     set(hex) { for (const b of balls) b.material.color.set(hex); },
-    launch(i) { fly.push({ i, a: 0 }); },
+    launch(i, hold = 0) { fly.push({ i, a: 0, hold }); }, // hold: seconds the ball waits at the top of the tube
     reset() { fly = []; balls.forEach((b, i) => { b.visible = i < n; b.scale.setScalar(1); }); },
     draw(A, B, dt, spin, moving, rate = 1) {
       turn.setFromAxisAngle(Y, -yaw - Math.PI / 2);
@@ -95,7 +95,7 @@ export function makeScene(canvas) {
         else if (!fly.some(f => f.i === i)) b.visible = false;
         const q = ghosts[i]; q.visible = !!(B && B.live[i]); if (q.visible) q.position.set(B.x[i], B.y[i], B.z[i]);
       }
-      for (const f of fly) { f.a += dt / .75; const e = 1 - (1 - Math.min(1, f.a)) ** 2, b = balls[f.i]; b.visible = true; b.quaternion.slerp(turn, Math.min(1, dt * 9)); b.position.set(0, .225 + .115 * e, 0); b.scale.setScalar(f.a > .7 ? Math.max(.001, (1 - f.a) / .3) : 1); }
+      for (const f of fly) { if (f.a < .7) f.a = Math.min(.7, f.a + dt / .75); else if (f.hold > 0) f.hold -= dt * rate; else f.a += dt / .75; const e = 1 - (1 - Math.min(1, f.a)) ** 2, b = balls[f.i]; b.visible = true; b.quaternion.slerp(turn, Math.min(1, dt * 9)); b.position.set(0, .225 + .115 * e, 0); b.scale.setScalar(f.a > .7 ? Math.max(.001, (1 - f.a) / .3) : 1); }
       fly = fly.filter(f => f.a < 1);
       if (!drag) { yaw += vy; vy *= .94; yaw += spin * dt * .1; }
       const d = Math.max(1.86, 1.42 / cam.aspect); rig.rotation.y = yaw; cam.position.set(0, -.004 + Math.sin(pitch) * d, Math.cos(pitch) * d); cam.lookAt(0, -.004, 0);

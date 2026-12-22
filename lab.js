@@ -1,6 +1,6 @@
 // The number lab page. The math is in stats.js; this file draws it.
-import * as S from './stats.js?v=8';
-import { GAMES, game, label, fmt, num, results, drawTime, watchDraws } from './games.js?v=8';
+import * as S from './stats.js?v=9';
+import { GAMES, game, label, fmt, num, results, drawTime, watchDraws } from './games.js?v=9';
 const $ = i => document.getElementById(i), pct = p => p < .001 ? 'less than 0.1%' : p < .1 ? (100 * p).toFixed(1) + '%' : Math.round(100 * p) + '%', one = v => v.toFixed(1);
 const ORDER = { 642: '2008-06-14', 645: '2008-06-16', 649: '2008-06-15' }; // earlier records are sorted, not in draw order
 let id = '658', all = [], span = 0, follow = null, redraw = [];
