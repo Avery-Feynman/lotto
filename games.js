@@ -20,6 +20,12 @@ async function fetchCsv(id) {
   const url = `draws/${id}.csv?t=${Math.floor(Date.now() / 6e5)}`; // skip copies older than 10 minutes
   for (let i = 0; ; i++) try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return await r.text(); } catch (e) { if (i > 1) throw e; await new Promise(f => setTimeout(f, 700)); }
 }
+
+// Jackpots, from draws/jackpots.json: { d: draw date, p: pesos, w: winners, or null when the sources don't say }. They belong to the last draw, not the next one.
+let pots = null; const potFile = () => fetch(`draws/jackpots.json?t=${Math.floor(Date.now() / 6e5)}`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+export async function jackpot(id, fresh) { if (!pots || fresh) pots = potFile(); const j = (await pots)[id]; return j && j.p > 0 ? j : null; }
+export const money = p => p >= 1e6 ? '₱' + (Math.floor(p / 1e5) / 10).toLocaleString('en-US', { minimumFractionDigits: p < 1e7 ? 1 : 0 }) + ' million' : '₱' + num(Math.floor(p)); // rounds down, so "or more" stays true
+
 export function best(real, o) { let b = -1, w = null; for (const r of real) { const h = hits(o, r.n).length; if (h >= b) { b = h; w = r; } } return [b, w]; }
 
 // Manila time, wherever the visitor is
@@ -48,7 +54,7 @@ async function tick() {
     const due = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
     try {
       const had = (await results(g.id)).at(-1).d; if (had >= due || Date.now() - (asked[g.id] || 0) < (back ? 36e5 : 24e4)) continue; // every 4 minutes on the night, then hourly
-      asked[g.id] = Date.now(); if ((await results(g.id, true)).at(-1).d > had) drawTime.dispatchEvent(new CustomEvent('news', { detail: g.id }));
+      asked[g.id] = Date.now(); if ((await results(g.id, true)).at(-1).d > had) { await jackpot(g.id, true); drawTime.dispatchEvent(new CustomEvent('news', { detail: g.id })); }
     } catch (_) {}
   }
 }

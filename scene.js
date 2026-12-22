@@ -1,5 +1,5 @@
 // The 3D machine: glass chamber, metal base and 58 numbered balls. Positions come from the physics in app.js.
-import * as T from './three.module.min.js?v=7';
+import * as T from './three.module.min.js?v=8';
 const R = .02, H = .24, N = 58;
 export const SETS = [['White', '#ffffff'], ['Yellow', '#ffe07a'], ['Pink', '#ffb3c7'], ['Blue', '#a9ccff'], ['Orange', '#ffc08a'], ['Green', '#b5e6b0']];
 
@@ -73,7 +73,7 @@ export function makeScene(canvas) {
   for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () => drag = null);
   const fit = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; gl.setPixelRatio(Math.min(sharp, devicePixelRatio || 1)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   const ro = new ResizeObserver(fit); ro.observe(canvas); fit();
-  // balls tumble with their motion but drift back to show their number, so the draw stays readable
+  // balls spin as the physics says, but drift back to show their number, so the draw stays readable
   const ax = new T.Vector3(), dq = new T.Quaternion(), facing = new T.Quaternion(), turn = new T.Quaternion(), Y = new T.Vector3(0, 1, 0);
   const tilt = balls.map((_, i) => new T.Quaternion().setFromEuler(new T.Euler(((i * 1.7) % 1.1) - .55, ((i * 2.3) % .8) - .4, ((i * 1.1) % .5) - .25)));
   return {
@@ -83,15 +83,19 @@ export function makeScene(canvas) {
     set(hex) { for (const b of balls) b.material.color.set(hex); },
     launch(i) { fly.push({ i, a: 0 }); },
     reset() { fly = []; balls.forEach((b, i) => { b.visible = i < n; b.scale.setScalar(1); }); },
-    draw(A, B, dt, spin, moving) {
+    draw(A, B, dt, spin, moving, rate = 1) {
       turn.setFromAxisAngle(Y, -yaw - Math.PI / 2);
       for (let i = 0; i < N; i++) {
         const b = balls[i]; if (i >= n) { b.visible = ghosts[i].visible = false; continue; }
-        if (A.live[i]) { b.visible = true; b.position.set(A.x[i], A.y[i], A.z[i]); if (moving) { const s = Math.hypot(A.vx[i], A.vz[i]); if (s > .02) { ax.set(A.vz[i] / s, 0, -A.vx[i] / s); b.quaternion.premultiply(dq.setFromAxisAngle(ax, Math.min(.2, s * dt * 2.2))); } b.quaternion.slerp(facing.multiplyQuaternions(turn, tilt[i]), Math.min(1, dt * 1.5)); } }
+        if (A.live[i]) { b.visible = true; b.position.set(A.x[i], A.y[i], A.z[i]); if (moving) {
+          // the real spin from the physics. The recording has none, so its balls roll with their motion. Slow balls turn back to show their number
+          if (A.wx) ax.set(A.wx[i], A.wy[i], A.wz[i]); else ax.set(A.vz[i], 0, -A.vx[i]).divideScalar(R * 6); const w = ax.length();
+          if (w > .5) b.quaternion.premultiply(dq.setFromAxisAngle(ax.divideScalar(w), Math.min(.9, w * dt * rate)));
+          b.quaternion.slerp(facing.multiplyQuaternions(turn, tilt[i]), Math.min(1, dt * (w < 4 ? 2.5 : .9))); } }
         else if (!fly.some(f => f.i === i)) b.visible = false;
         const q = ghosts[i]; q.visible = !!(B && B.live[i]); if (q.visible) q.position.set(B.x[i], B.y[i], B.z[i]);
       }
-      for (const f of fly) { f.a += dt / .75; const e = 1 - (1 - Math.min(1, f.a)) ** 2, b = balls[f.i]; b.visible = true; b.position.set(0, .225 + .115 * e, 0); b.scale.setScalar(f.a > .7 ? Math.max(.001, (1 - f.a) / .3) : 1); }
+      for (const f of fly) { f.a += dt / .75; const e = 1 - (1 - Math.min(1, f.a)) ** 2, b = balls[f.i]; b.visible = true; b.quaternion.slerp(turn, Math.min(1, dt * 9)); b.position.set(0, .225 + .115 * e, 0); b.scale.setScalar(f.a > .7 ? Math.max(.001, (1 - f.a) / .3) : 1); }
       fly = fly.filter(f => f.a < 1);
       if (!drag) { yaw += vy; vy *= .94; yaw += spin * dt * .1; }
       const d = Math.max(1.86, 1.42 / cam.aspect); rig.rotation.y = yaw; cam.position.set(0, -.004 + Math.sin(pitch) * d, Math.cos(pitch) * d); cam.lookAt(0, -.004, 0);

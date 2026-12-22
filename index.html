@@ -31,6 +31,7 @@ button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid 
 .hero header{display:flex;justify-content:space-between;width:100%;max-width:1080px;font-size:14px;margin-bottom:clamp(8px,1.6vh,22px)}.hero header a{text-decoration:none;padding:6px 0}.hero header a:first-child{font-weight:600}
 .hero .sub{margin-top:12px;font-size:clamp(16px,1.6vw,19px)}
 #view{position:relative;flex:1 1 380px;width:100%;max-width:900px;min-height:320px;margin:0 0 6px}#cv{-webkit-mask:linear-gradient(#000 95%,#0000);mask:linear-gradient(#000 95%,#0000);position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}#cv:active{cursor:grabbing}
+#sound{position:absolute;left:calc(50% + min(190px,50% - 56px));bottom:10px;width:48px;height:48px;border:0;border-radius:50%;background:var(--fill);display:grid;place-items:center;cursor:pointer;z-index:2}#sound svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#sound path:first-child{fill:currentColor}#sound[aria-pressed=false] .w,#sound[aria-pressed=true] .x{display:none}#sound[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #stat{min-height:1.5em;margin:12px 0 0;font-weight:550}#more{min-height:1.5em;font-size:15px}
 #more[hidden]{display:none}#twinbox{margin-top:14px;font-size:15px}#twinbox .row6{margin-bottom:8px}#twinbox .row6 i{width:clamp(36px,4vw,44px);font-size:16px}
 .dock{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
@@ -51,13 +52,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <div class="games" id="games" role="group" aria-label="Choose a game"></div>
 <h1>Run your own <span class="gname">6/58</span> draw</h1>
 <p class="sub soft"><span id="nballs">58</span> balls, one stream of air, real physics. Just for fun: it can’t predict PCSO results.</p>
-<div id="view"><canvas id="cv" role="img" aria-label="A glass, diamond-shaped lottery machine with numbered balls"></canvas></div>
+<div id="view"><canvas id="cv" role="img" aria-label="A glass, diamond-shaped lottery machine with numbered balls"></canvas><button id="sound" aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2l-4.8-4.1H4z"/><path class="w" d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.4a7.9 7.9 0 0 1 0 11.2"/><path class="x" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button></div>
 <div class="row6" id="tray"></div>
 <p id="stat" aria-live="polite"></p><p id="more" class="soft"></p>
 <div id="twinbox" hidden><div class="row6" id="tray2"></div><p id="gap" class="soft"></p></div>
 <div class="dock"><button class="btn" id="new">New draw</button><div class="seg"><button id="again">Replay</button><button id="twin" aria-pressed="false">Twin</button><button id="fast" aria-pressed="false">4× speed</button><button id="set-open" aria-expanded="false" aria-controls="panel">Adjust</button></div></div>
 <div id="panel" hidden><header><span>Adjust the machine</span><button id="set-close">Done</button></header>
-<label>Blower pressure<output id="o_dp"></output><input id="dp" type="range" min="120" max="400" step="0.1" value="250"></label>
+<label>Blower pressure<output id="o_dp"></output><input id="dp" type="range" min="200" max="600" step="0.1" value="350"></label>
 <label>Room pressure<output id="o_hpa"></output><input id="hpa" type="range" min="990" max="1025" step="0.1" value="1011"></label>
 <label>Start time<output id="o_t0"></output><input id="t0" type="range" min="0" max="1000" step="1" value="0"></label>
 <label>Mixing time<output id="o_mix"></output><input id="mix" type="range" min="3" max="20" step="0.5" value="8"></label>
@@ -73,7 +74,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .balls{display:flex;gap:5px}.balls i{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;color:#1d1d1f;background:radial-gradient(circle at 36% 26%,#fff 0 18%,#f4f4f6 46%,#d3d3da 100%);box-shadow:0 2px 5px -2px #0005}.balls i.hit{background:radial-gradient(circle at 36% 26%,#fff3c4 0 12%,#ffd24d 44%,#f0a800 100%)}
 .res{background:var(--card);padding-block:clamp(48px,7vw,96px)}.res h3{margin:0;font-size:clamp(20px,2vw,24px);font-weight:650;letter-spacing:-.018em}
 .tn{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px}#today{font-size:17px}
-#tonight{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:24px;min-height:104px}#tonight button{display:grid;grid-template-columns:auto 1fr;gap:3px 9px;align-items:baseline;align-content:center;text-align:start;border:0;border-radius:22px;background:var(--fill);padding:18px 20px;min-height:104px;cursor:pointer}#tonight b{font-size:24px;font-weight:650;letter-spacing:-.02em}#tonight span{color:var(--soft)}#tonight em,#tonight .balls{grid-column:1/-1;font-style:normal;margin-top:4px}
+#tonight{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:24px;min-height:104px}#tonight button{display:grid;grid-template-columns:auto 1fr;gap:3px 9px;align-items:baseline;align-content:center;text-align:start;border:0;border-radius:22px;background:var(--fill);padding:18px 20px;min-height:104px;cursor:pointer}#tonight b{font-size:24px;font-weight:650;letter-spacing:-.02em}#tonight span{color:var(--soft)}#tonight strong{grid-column:1/-1;font-size:26px;font-weight:650;letter-spacing:-.025em;line-height:1.15;margin-top:8px}#tonight small{grid-column:1/-1;font-size:15px;color:var(--soft)}#tonight em,#tonight .balls{grid-column:1/-1;font-style:normal;margin-top:4px}
 #tabs{display:flex;gap:4px;margin-top:clamp(36px,5vw,60px);border-bottom:1px solid var(--line)}#tabs button{position:relative;border:0;background:none;min-height:50px;padding:0 20px;font-size:18px;font-weight:550;color:var(--soft);cursor:pointer}#tabs [aria-selected=true]{color:var(--ink)}#tabs [aria-selected=true]::after{content:"";position:absolute;inset:auto 12px -1px;height:3px;border-radius:9px;background:var(--ink)}#tabs .live::before{content:"";position:absolute;top:10px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .lastrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px 32px;padding:clamp(24px,3.4vw,40px) 0}.lastrow p{color:var(--soft);margin-top:4px}.lastrow .row6{justify-content:flex-start}
 #rcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:start;border-top:1px solid var(--line);padding-top:clamp(24px,3vw,36px)}#view2{display:none;margin-bottom:18px}
@@ -84,12 +85,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 #heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin:26px 0 16px}#heat li{position:relative;overflow:hidden;border-radius:10px;background:var(--fill);text-align:center;padding:6px 0 5px;line-height:1.25}#heat li::before{content:"";position:absolute;inset:auto 0 0;height:var(--h);background:light-dark(#d3d3da,#3b3b40)}#heat .hot::before{background:light-dark(#ffd566,#8a6500)}#heat b,#heat span{position:relative;display:block;font-variant-numeric:tabular-nums}#heat b{font-weight:600;font-size:15px}#heat span{font-size:13px;color:light-dark(#4c4c51,#c9c9ce)}
 .labgo{display:inline-grid;place-items:center;text-decoration:none;margin-top:18px}.res .fine{font-size:15px;color:var(--soft);margin-top:8px}.bad .lastrow .row6,.bad #rcols{display:none}
 @media(max-width:900px){#rcols{grid-template-columns:minmax(0,1fr)}#view2{display:flex;width:100%}#view2 button{flex:1}#rcols[data-v=past] .nums,#rcols[data-v=nums] .past{display:none}}
-@media(max-width:640px){#tonight{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:18px}#tonight button{grid-template-columns:auto 1fr auto;align-items:center;padding:10px 16px;min-height:60px;border-radius:18px}#tonight b{font-size:20px}#tonight span{font-size:15.5px}#tonight em,#tonight .balls{grid-column:auto;margin:0;font-size:15.5px;text-align:end}#tonight .balls{grid-column:3;gap:2px}#tonight .balls i{width:27px;height:27px;font-size:13px}#tabs{gap:0}#tabs button{flex:1;padding:0;font-size:17px}#tabs .live::before{right:calc(50% - 26px);top:7px}#hist .balls{gap:3px}#hist .balls i{width:30px;height:30px}#span{width:100%}#span button{flex:1;padding:0 6px}}
+@media(max-width:640px){#tonight{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:18px}#tonight button{grid-template-columns:auto 1fr auto;align-items:center;padding:10px 16px;min-height:60px;border-radius:18px}#tonight b{font-size:20px}#tonight span{font-size:15.5px}#tonight em,#tonight .balls{grid-column:auto;margin:0;font-size:15.5px;text-align:end}#tonight .balls{grid-column:3;gap:2px}#tonight .balls i{width:27px;height:27px;font-size:13px}#tonight strong{grid-column:3;grid-row:1;margin:0;font-size:19px;text-align:end;white-space:nowrap}#tonight small{grid-column:3;grid-row:2;font-size:14px;text-align:end}#tonight strong~em{grid-column:1/3;grid-row:2;text-align:start;font-size:14px}#tonight button:has(strong){padding-block:13px}#tabs{gap:0}#tabs button{flex:1;padding:0;font-size:17px}#tabs .live::before{right:calc(50% - 26px);top:7px}#hist .balls{gap:3px}#hist .balls i{width:30px;height:30px}#span{width:100%}#span button{flex:1;padding:0 6px}}
 </style>
 <section class="res" id="results"><div class="wrap">
-<div class="tn"><h2>Tonight’s draws</h2><span id="today" class="soft"></span></div><div id="tonight"></div>
+<div class="tn"><h2>Tonight’s draws</h2><span id="today" class="soft"></span></div><div id="tonight"></div><p class="fine" id="potnote" hidden>Jackpots are from each game’s last draw. They grow with today’s ticket sales, and PCSO announces the final amount.</p>
 <div id="tabs" role="tablist" aria-label="Results by game"></div>
-<div id="rpanel" role="tabpanel" aria-live="off"><div class="lastrow"><div><h3 id="rname">6/58 Ultra Lotto</h3><p id="lastday"></p><p id="next"></p></div><div class="row6" id="last"></div></div>
+<div id="rpanel" role="tabpanel" aria-live="off"><div class="lastrow"><div><h3 id="rname">6/58 Ultra Lotto</h3><p id="lastday"></p><p id="pot"></p><p id="next"></p></div><div class="row6" id="last"></div></div>
 <div class="seg" id="view2" role="group" aria-label="Show"><button data-v="past" aria-pressed="true">Past draws</button><button data-v="nums" aria-pressed="false">Number counts</button></div>
 <div id="rcols" data-v="past"><div class="past"><h3>Past draws</h3><div class="flt"><input id="hfind" type="search" placeholder="Aug 2024, or 12 37" aria-label="Find past draws by date or numbers" autocomplete="off"><select id="hyear" aria-label="Year"></select></div><p id="hnote" aria-live="polite"></p><ol id="hist"></ol><button class="btn q" id="hmore">Show more</button></div>
 <div class="nums"><h3>Number counts</h3><div class="seg" id="span" role="group" aria-label="Period"><button data-s="all" aria-pressed="true">All time</button><button data-s="year" aria-pressed="false">This year</button><button data-s="100" aria-pressed="false">Last 100</button></div><div id="ranks"></div><ul id="heat" aria-label="Times each number was drawn"></ul><p class="fine" id="pairs"></p><p class="fine" id="fair"></p><a class="btn q labgo" href="lab.html">Go deeper in the number lab</a></div></div></div></div></section>
@@ -145,7 +146,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 </style>
 <div class="wrap" id="tests">
 <section class="story"><h2>32,662 draws. One perfect match.</h2>
-<p class="soft">That’s how long our 6/58 machine took to repeat a real result: August 11, 2024. Luck alone predicts a match about every 24,300 draws.</p>
+<p class="soft">That’s how long the first version of our 6/58 machine took to repeat a real result: August 11, 2024. Luck alone predicts a match about every 24,300 draws. The replay is the original recording.</p>
 <div class="row6"><i class="on hit">37</i><i class="on hit">4</i><i class="on hit">30</i><i class="on hit">25</i><i class="on hit">43</i><i class="on hit">49</i></div>
 <button class="btn" id="hit">Watch the match</button></section>
 
@@ -159,7 +160,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <p class="soft">Weight is the only thing that mattered. If you knew every ball’s exact weight and which set was loaded, the best line here would go from 1 in 40.5 million to about 1 in 27 million. PCSO picks the set at random, and the real 6/58 history shows no favorite number.</p></section>
 
 <section class="story"><h2>The winning machine never won again.</h2>
-<p class="soft">We froze the machine behind the match, down to every ball’s weight, and changed one tiny thing at a time.</p>
+<p class="soft">We froze the version 1 machine behind the match, down to every ball’s weight, and changed one tiny thing at a time.</p>
 <div class="list"><div><span>Exact replay</span><span>6 of 6, every time</span></div><div><span>One ball moved up to 200 nanometres</span><span>best 2 of 6</span></div><div><span>Started up to 0.2 seconds later</span><span>best 3 of 6</span></div><div><span>Blower pressure up to 1% off</span><span>best 3 of 6</span></div><div><span>5,000 fresh nights</span><span>best 4 of 6</span></div></div></section>
 </div>
 
@@ -179,14 +180,15 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 <table class="stack"><thead><tr><th>Part</th><th>Used here</th><th>Source</th></tr></thead><tbody>
 <tr><td>Machine</td><td>Diamond-shaped air-mix chamber</td><td>Smartplay MegaGem, the type the draw show is reported to use</td></tr>
 <tr><td>Balls</td><td>40 mm table-tennis type</td><td>Smartplay’s MegaGem page. A 2009 report said 38 mm</td></tr>
+<tr><td>Bounce</td><td>25 cm back from a 30.5 cm drop</td><td>International table tennis standard: 24 to 26 cm</td></tr>
 <tr><td>Weight</td><td>2.8 g, up to 0.2 g either way</td><td>PCSO bidding document, 2021</td></tr>
 <tr><td>Ball sets</td><td>Six, one per color</td><td>Same document. Colors and individual weights here are made up</td></tr>
 <tr><td>Start</td><td>9:00 PM</td><td>PCSO schedule. The exact second isn’t published</td></tr>
-<tr><td>Blower</td><td>250 Pa, about 21 m/s of air</td><td>Assumed. No public figure found</td></tr>
+<tr><td>Blower</td><td>350 Pa, about 24 m/s of air</td><td>Assumed. No public figure found. Below about 180 Pa it can barely lift the balls</td></tr>
 <tr><td>Chamber</td><td>50 cm wide, 48 cm tall</td><td>Assumed</td></tr>
 <tr><td>Mixing</td><td>8 s, then at least 1 s between balls</td><td>Assumed</td></tr>
 <tr><td>Other games</td><td>The same machine and balls, just fewer of them</td><td>Assumed. PCSO is reported to use a different, two-chamber machine for Grand Lotto</td></tr>
-<tr><td>Physics</td><td>Central jet, swirling turbulence, bounces that keep 70 to 80% of impact speed</td><td>Simplified. Ball spin is only for show</td></tr></tbody></table></details>
+<tr><td>Physics</td><td>Balls bounce, grip, spin and curve. The balls slow the air jet and push it aside</td><td>Simplified. Turbulence and grip are assumed</td></tr></tbody></table></details>
 <details><summary>Where the real results come from</summary>
 <p>Published results from pcsodraw.com, compared draw by draw with LottoPCSO since 2022, with GMA News and PhilNews settling any differences. New results are added automatically after each 9 PM draw, once the sources agree. That’s often within the hour, but it can take longer.</p>
 <p>Lists start in January 2007 for 6/42, 6/45 and 6/49, in April 2010 for 6/55 and in February 2015 for 6/58. We left out 37 older draws because the records we found were unreadable or impossible. PCSO’s own results are the only official ones.</p></details>
@@ -206,6 +208,10 @@ button,select,summary,a{touch-action:manipulation;-webkit-tap-highlight-color:tr
 @media(min-width:641px) and (max-width:1100px) and (min-height:900px){.hero{min-height:min(94svh,1180px)}.hero h1{font-size:60px}.row6 i{width:62px;font-size:23px}.lastrow .row6 i{width:54px;font-size:20px}}
 @media(max-height:520px) and (orientation:landscape){.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-content:center;justify-items:center;min-height:100svh;padding-bottom:70px}.hero>header{display:none}#games,.hero h1,.hero .sub,#tray,#stat,#more,#twinbox,.dock{grid-column:2}.hero h1{font-size:28px;margin-bottom:12px}.hero .sub{display:none}#view{grid-column:1;grid-row:1/9;height:calc(100svh - 84px);min-height:0}.row6 i{width:40px;font-size:16px}.games{margin-bottom:8px}.games span{display:none}.games button{padding:0 13px}#stat{margin-top:8px}.dock{margin-top:6px}.dock .btn{flex:none}.seg button{padding:0 11px}#panel{max-height:calc(100svh - 16px);overflow:auto}#bar{left:max(14px,env(safe-area-inset-left));transform:none}#bar a{min-width:0;min-height:40px;padding:0 12px;font-size:14.5px}#view{height:calc(100svh - 96px)}.hero{padding-bottom:26px;padding-top:12px}#view{align-self:start}}
 </style>
+<style>
+#card{border:0;padding:16px;border-radius:30px;background:var(--card);color:var(--ink);width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 30px 80px -20px #000a}#card::backdrop{background:#0009;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#card img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 190px);aspect-ratio:4/5;margin:auto;border-radius:18px;background:#0b0b0d;-webkit-touch-callout:default}#card div{display:flex;gap:8px;margin-top:14px}#card .btn{flex:1;padding:0 12px;white-space:nowrap}#card .btn[hidden]{display:none}#cardsay{font-size:15px;margin-top:10px;text-align:center}#cardsay:empty{display:none}.sh{margin-top:10px;min-height:44px;font-size:15.5px;padding:0 20px}
+</style>
+<dialog id="card" aria-label="Your lines as a picture"><img id="cardimg" alt=""><p id="cardsay" aria-live="polite"></p><div><button class="btn" id="cardgo">Share</button><button class="btn q" id="cardsave">Save picture</button><button class="btn q" id="cardx">Close</button></div></dialog>
 <nav id="bar" aria-label="Sections"><a href="#top">Machine</a><a href="#results">Results</a><a href="#lines">Lines</a><a href="#compare">Compare</a><a href="lab.html">Lab</a></nav>
-<script src="engine.js?v=7"></script><script type="module" src="main.js?v=7"></script>
+<script src="engine.js?v=8"></script><script type="module" src="main.js?v=8"></script>
 </body></html>
