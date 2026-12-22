@@ -24,6 +24,9 @@ async function fetchCsv(id) {
 // Jackpots, from draws/jackpots.json: { d: draw date, p: pesos, w: winners, or null when the sources don't say }. They belong to the last draw, not the next one.
 let pots = null; const potFile = () => fetch(`../draws/jackpots.json?t=${Math.floor(Date.now() / 6e5)}`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 export async function jackpot(id, fresh) { if (!pots || fresh) pots = potFile(); const j = (await pots)[id]; return j && j.p > 0 ? j : null; }
+// Jackpots PCSO sets ahead of time, like the Christmas one. Shown for that draw only, and never after it
+const specials = () => fetch(`../draws/special.json?t=${Math.floor(Date.now() / 6e5)}`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+export async function special(id, day) { const s = (await specials())[id]; return s && s.d == day && s.p > 0 ? s : null; }
 export const money = p => p >= 1e6 ? '₱' + (Math.floor(p / 1e5) / 10).toLocaleString('en-US', { minimumFractionDigits: p < 1e7 ? 1 : 0 }) + ' million' : '₱' + num(Math.floor(p)); // rounds down, so "or more" stays true
 
 export function best(real, o) { let b = -1, w = null; for (const r of real) { const h = hits(o, r.n).length; if (h >= b) { b = h; w = r; } } return [b, w]; }

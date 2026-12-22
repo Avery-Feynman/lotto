@@ -1,9 +1,9 @@
 /* global Engine */
-import { makeScene, SETS } from './scene.js?v=11';
-import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=11';
-import { initResults, setResultsGame } from './results.js?v=11';
-import { initLines, setLinesGame } from './lines.js?v=11';
-import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=11';
+import { makeScene, SETS } from './scene.js?v=13';
+import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=13';
+import { initResults, setResultsGame } from './results.js?v=13';
+import { initLines, setLinesGame } from './lines.js?v=13';
+import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=13';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- the chosen game ----------
