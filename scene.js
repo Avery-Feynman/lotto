@@ -1,5 +1,5 @@
 // The 3D machine: glass chamber, metal base and 58 numbered balls. Positions come from the physics in app.js.
-import * as T from './three.module.min.js?v=5';
+import * as T from './three.module.min.js?v=6';
 const R = .02, H = .24, N = 58;
 export const SETS = [['White', '#ffffff'], ['Yellow', '#ffe07a'], ['Pink', '#ffb3c7'], ['Blue', '#a9ccff'], ['Orange', '#ffc08a'], ['Green', '#b5e6b0']];
 

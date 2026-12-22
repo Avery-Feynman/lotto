@@ -1,8 +1,8 @@
 /* global Engine */
-import { makeScene, SETS } from './scene.js?v=5';
-import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=5';
-import { initResults, setResultsGame } from './results.js?v=5';
-import { initLines, setLinesGame } from './lines.js?v=5';
+import { makeScene, SETS } from './scene.js?v=6';
+import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=6';
+import { initResults, setResultsGame } from './results.js?v=6';
+import { initLines, setLinesGame } from './lines.js?v=6';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- the chosen game ----------
@@ -145,4 +145,4 @@ const boot = d => { for (const k in d?.c || {}) if ($(k)) $(k).value = d.c[k]; b
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ c: cfg(), g: id })); if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 
 // ---------- bottom bar on phones and tablets ----------
-{ const links = [...document.querySelectorAll('#bar a')], parts = links.map(a => $(a.hash.slice(1))); const mark = () => { const y = innerHeight * .4; let k = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top <= y) k = i; }); links.forEach((a, i) => i == k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }; let t = 0; addEventListener('scroll', () => { t ||= requestAnimationFrame(() => { t = 0; mark(); }); }, { passive: true }); mark(); }
+{ const links = [...document.querySelectorAll('#bar a[href^="#"]')], parts = links.map(a => $(a.hash.slice(1))); const mark = () => { const y = innerHeight * .4; let k = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top <= y) k = i; }); links.forEach((a, i) => i == k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }; let t = 0; addEventListener('scroll', () => { t ||= requestAnimationFrame(() => { t = 0; mark(); }); }, { passive: true }); mark(); }

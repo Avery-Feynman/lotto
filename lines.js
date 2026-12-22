@@ -1,6 +1,6 @@
 // The visitor's own lines. They live only in this browser.
-import { game, label, fmt, p2, hits, results, best, manila, nights, night, drawTime } from './games.js?v=5';
-import { balls } from './results.js?v=5';
+import { game, label, fmt, p2, hits, results, best, manila, nights, night, drawTime } from './games.js?v=6';
+import { balls } from './results.js?v=6';
 const $ = i => document.getElementById(i), KEY = 'lotto-lines-v1';
 let mine = [], sel = [], id = '658', gone = null;
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) mine = v.filter(l => game(l.g) && /^\d{4}-\d\d-\d\d$/.test(l.d) && Array.isArray(l.n) && l.n.length == 6 && l.n.every(Number.isInteger)); } catch (_) {} };

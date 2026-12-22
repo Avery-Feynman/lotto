@@ -8,6 +8,8 @@ Unofficial and not connected to PCSO. It can't predict a real draw.
 - `main.js`: the machine's controls, comparisons and the match replay
 - `results.js`: tonight's draws, latest results, past draws and number counts
 - `lines.js`: saved lines (kept in the visitor's browser only)
+- `lab.html`, `lab.js`: the number lab, eleven checks on the real draws
+- `stats.js`: the lab's math. Each check compares real draws with pure luck and was tested on simulated fair lotteries
 - `games.js`: the five games, their draw days, and loading results
 - `scene.js`: the 3D machine (uses three.js, in `three.module.min.js`)
 - `engine.js`: the physics
