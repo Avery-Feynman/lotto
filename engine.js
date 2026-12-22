@@ -1,6 +1,6 @@
-// The physics: 58 balls, air drag, jet, turbulence, collisions. SI units, 1 ms steps.
-function Engine(){
- const N=58,R=.02,H=.24,M=8,PL=[];
+// The physics: N balls, air drag, jet, turbulence, collisions. SI units, 1 ms steps.
+function Engine(N=58){
+ const R=.02,H=.24,M=8,PL=[];
  {const c=Math.cos(Math.PI/8),rb=.07*c,Rm=.25*c,b=.03;for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4,cx=Math.cos(a),cz=Math.sin(a),dx=Rm-rb,dy=H-b,L=Math.hypot(dx,dy),nr=dy/L,ny=dx/L,D=nr*rb+ny*H;PL.push([nr*cx,-ny,nr*cz,D],[cx,0,cz,Rm],[nr*cx,ny,nr*cz,D])}PL.push([0,-1,0,H],[0,1,0,H])}
  const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const LOCK=[1219,-521,-1346,-873,279,98,-760,51,636,1061,-211,-1867,1244,1095,-1160,1034,374,445,1478,-1503,-458,477,1828,-560,-994,-1705,-1855,-920,-764,-1904,-113,-991,-124,1248,-1085,949,1861,1922,-1592,1201,1060,641,-1624,-13,1809,-1516,898,185,-1613,-241,-537,-482,1470,265,-123,1958,1530,-525]; // weights of the machine that matched Aug 11, 2024, in 0.0001 g from 2.8 g

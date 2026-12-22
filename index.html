@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>6/58 draw machine simulator | Feynman Studio</title>
-<meta name="description" content="A free 3D simulator of an air-mix lottery machine. Run your own 6/58 draw and compare it with every real PCSO Ultra Lotto result since 2015. Unofficial.">
+<title>Lotto draw machine simulator | Feynman Studio</title>
+<meta name="description" content="A free 3D lottery machine for PCSO 6/42, 6/45, 6/49, 6/55 and 6/58. Run your own draw, see the latest results, and save your lines to check them. Unofficial.">
 <link rel="canonical" href="https://lotto.feynmanstudio.com/">
-<meta property="og:type" content="website"><meta property="og:title" content="Run your own 6/58 draw"><meta property="og:description" content="58 balls, one stream of air, real physics. Unofficial."><meta property="og:url" content="https://lotto.feynmanstudio.com/"><meta property="og:image" content="https://lotto.feynmanstudio.com/share-v2.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="Run your own lotto draw"><meta property="og:description" content="Five PCSO games, one glass machine, real physics. Save your lines and see how they did. Unofficial."><meta property="og:url" content="https://lotto.feynmanstudio.com/"><meta property="og:image" content="https://lotto.feynmanstudio.com/share-v3.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:InterV;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -45,10 +45,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 </style>
 <main>
 <section class="hero">
-<header><a href="https://feynmanstudio.com">Feynman Studio</a><a href="#tests">The tests</a></header>
-<h1>Run your own 6/58 draw</h1>
-<p class="sub soft">58 balls, one stream of air, real physics. Just for fun: it can’t predict PCSO results.</p>
-<div id="view"><canvas id="cv" role="img" aria-label="A glass, diamond-shaped lottery machine with 58 numbered balls"></canvas></div>
+<header><a href="https://feynmanstudio.com">Feynman Studio</a><nav><a href="#lines">Your lines</a><a href="#tests">The tests</a></nav></header>
+<div class="games" id="games" role="group" aria-label="Choose a game"></div>
+<h1>Run your own <span class="gname">6/58</span> draw</h1>
+<p class="sub soft"><span id="nballs">58</span> balls, one stream of air, real physics. Just for fun: it can’t predict PCSO results.</p>
+<div id="view"><canvas id="cv" role="img" aria-label="A glass, diamond-shaped lottery machine with numbered balls"></canvas></div>
 <div class="row6" id="tray"></div>
 <p id="stat" aria-live="polite"></p><p id="more" class="soft"></p>
 <div id="twinbox" hidden><div class="row6" id="tray2"></div><p id="gap" class="soft"></p></div>
@@ -64,6 +65,43 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 
 <style>
 .wrap{max-width:1080px;margin:auto;padding-inline:clamp(18px,4vw,40px)}
+.hero nav{display:flex;gap:24px}.games{display:flex;gap:2px;padding:4px;border-radius:99px;background:var(--fill);margin-bottom:clamp(12px,2.2vh,24px);max-width:100%}
+.games button{border:0;background:none;min-height:44px;padding:0 18px;border-radius:99px;cursor:pointer;font-size:15px;white-space:nowrap}.games b{font-weight:600}.games span{margin-left:6px;color:var(--soft);font-size:14px}.games [aria-pressed=true]{background:light-dark(#fff,#4a4a4f);box-shadow:0 1px 5px #0002}.games [aria-pressed=true] span{color:inherit}
+@media(max-width:860px){.games span{display:none}}@media(max-width:420px){.games{width:100%}.games button{flex:1;padding:0}}
+.balls{display:flex;gap:5px}.balls i{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;color:#1d1d1f;background:radial-gradient(circle at 36% 26%,#fff 0 18%,#f4f4f6 46%,#d3d3da 100%);box-shadow:0 2px 5px -2px #0005}.balls i.hit{background:radial-gradient(circle at 36% 26%,#fff3c4 0 12%,#ffd24d 44%,#f0a800 100%)}
+.new{background:var(--card);padding-block:clamp(48px,7vw,88px) clamp(40px,6vw,72px)}#latest{margin-top:26px;min-height:300px}
+#latest button{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:6px 24px;align-items:center;width:100%;text-align:start;border:0;border-top:1px solid var(--line);background:none;padding:14px 4px;cursor:pointer;min-height:62px}#latest button:hover b{text-decoration:underline;text-underline-offset:4px}#latest b{font-size:19px;font-weight:650}#latest em{font-style:normal;color:var(--soft);margin-left:6px}.when{color:var(--soft);font-size:15.5px}
+@media(max-width:640px){#latest button{grid-template-columns:minmax(0,1fr) auto}#latest .balls{grid-column:1/-1}}
+</style>
+<section class="new"><div class="wrap"><h2>Latest results</h2><div id="latest"></div></div></section>
+
+<style>
+.mine{padding-block:clamp(56px,9vw,112px)}.mine>.wrap>p{margin-top:16px;max-width:60ch}.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);margin-top:34px;align-items:start}
+.pad{background:var(--card);border-radius:28px;padding:clamp(18px,2.6vw,30px)}.pad .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.pad .top b{font-size:21px;font-weight:650;letter-spacing:-.015em}
+#when{appearance:none;-webkit-appearance:none;height:44px;border:0;border-radius:99px;padding:0 34px 0 18px;font-size:16px;font-weight:550;background:linear-gradient(45deg,transparent 50%,var(--soft) 50%) right 19px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--soft) 50%) right 13px center/6px 6px no-repeat,var(--fill)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px 2px;justify-items:center}#grid button{width:42px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer;font-size:16.5px;font-variant-numeric:tabular-nums}@media(hover:hover){#grid button:hover{background:var(--fill)}}#grid button[aria-pressed=true]{height:42px;background:var(--ink);color:var(--bg);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.acts #save{flex:1 1 160px}.btn:disabled{background:var(--fill);color:var(--soft);cursor:default;opacity:1;transform:none}
+#past{min-height:1.5em;margin-top:12px;font-size:15px;color:var(--soft)}.type{display:flex;gap:8px;margin-top:4px;align-items:flex-end}.type label{flex:1;font-size:14.5px;color:var(--soft)}.type textarea{display:block;width:100%;height:48px;margin-top:5px;padding:12px 16px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);font-family:inherit;font-size:16px;line-height:24px;resize:none}
+#said{min-height:3em;margin-top:12px;font-size:15.5px;font-weight:550}#said button{border:0;background:none;padding:6px;min-height:36px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#mine section{padding:0 0 18px;margin-bottom:20px;border-bottom:1px solid var(--line)}#mine header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px;margin-bottom:10px}#mine h3{margin:0;font-size:21px;font-weight:650;letter-spacing:-.015em}#mine header span{color:var(--soft);font-size:15.5px}
+.line,.won{display:flex;align-items:center;gap:10px;min-height:46px}.won{justify-content:space-between;margin-bottom:6px;padding:6px 12px;border-radius:14px;background:var(--fill);color:var(--soft);font-size:15px}.line .got{margin-left:auto;font-size:15px;font-weight:600;white-space:nowrap}.line button{width:40px;height:44px;border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer;margin-left:auto}.line .got+button{margin-left:0}
+.keep{font-size:14.5px;color:var(--soft);margin-top:4px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){#grid{grid-template-columns:repeat(7,minmax(0,1fr))}#grid button{width:40px}#grid button[aria-pressed=true]{height:40px;margin-block:2px}.acts{flex-wrap:nowrap}.acts .btn{padding:0 16px}.acts #save{flex:1 1 0;white-space:nowrap}}@media(max-width:400px){.balls{gap:3px}.won>span:first-child{display:none}}
+</style>
+<section class="mine" id="lines"><div class="wrap">
+<h2>Your lines, checked for you</h2>
+<p class="soft">Save the numbers you’re playing and the night they’re for. When the result comes in, your matches turn gold.</p>
+<div class="cols"><div class="pad"><div class="top"><b><span id="mygame">6/58</span> line</b><select id="when" aria-label="Draw night"></select></div>
+<div id="grid" role="group" aria-label="Pick six numbers"></div><p id="past" aria-live="polite"></p>
+<div class="acts"><button class="btn" id="save" disabled>Pick 6 more</button><button class="btn q" id="quick">Random</button><button class="btn q" id="clear">Clear</button></div>
+<p id="said" aria-live="polite"></p>
+<div class="type"><label for="typed">Or type or paste one or more lines<textarea id="typed" rows="1" inputmode="text"></textarea></label><button class="btn q" id="addtyped">Add</button></div></div>
+<div><div id="mine"></div><p id="empty" class="soft">Nothing saved yet. Pick six numbers to start.</p><button class="btn q" id="copy" hidden>Copy my lines</button>
+<p class="keep">Saved only in this browser, on this device. Clearing your browser data removes them, and iPhones may clear them if you don’t visit for a week, so keep a copy. Always check your ticket with PCSO.</p></div></div>
+</div></section>
+
+<style>
+.wrap{max-width:1080px;margin:auto;padding-inline:clamp(18px,4vw,40px)}
 .cmp{background:var(--card);padding-block:clamp(56px,9vw,112px)}.cmp .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,88px);align-items:center}
 .cmp p{margin-top:16px}.pick{display:grid;gap:10px;margin:26px 0 20px}.pick label{font-size:14.5px;color:var(--soft);display:block;margin-bottom:5px}
 .pick input,.pick select{width:100%;height:50px;border-radius:14px;border:0;background-color:var(--fill);padding:0 16px;font-size:16px}.pick select{appearance:none;-webkit-appearance:none;padding-right:38px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(-45deg,transparent 50%,var(--soft) 50%);background-size:6px 6px;background-position:right 22px center,right 16px center;background-repeat:no-repeat}
@@ -72,8 +110,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 @media(max-width:760px){.cmp .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="cmp"><div class="wrap"><div>
-<h2><span id="count">1,666</span> real draws. How close can you get?</h2>
-<p class="soft">Every draw you run is checked against every real result since 2015, or just the one you pick.</p>
+<h2><span id="count">1,668</span> real draws. How close can you get?</h2>
+<p class="soft">Every <span class="gname">6/58</span> draw you run is checked against every result on file since <span id="since">2015</span>, or just the one you pick.</p>
 <div class="pick"><div><label for="find">Find a draw</label><input id="find" type="search" placeholder="Aug 2024, or 12 47" autocomplete="off"></div><div><label for="real">Compare with</label><select id="real"></select></div><p id="found" class="soft" aria-live="polite"></p></div>
 <button class="btn" id="run">Run nonstop</button>
 <p id="bstat" class="soft" aria-live="polite"></p></div>
@@ -88,7 +126,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 </style>
 <div class="wrap" id="tests">
 <section class="story"><h2>32,662 draws. One perfect match.</h2>
-<p class="soft">That’s how long the simulator took to repeat a real result: August 11, 2024. Luck alone predicts a match about every 24,300 draws.</p>
+<p class="soft">That’s how long our 6/58 machine took to repeat a real result: August 11, 2024. Luck alone predicts a match about every 24,300 draws.</p>
 <div class="row6"><i class="on hit">37</i><i class="on hit">4</i><i class="on hit">30</i><i class="on hit">25</i><i class="on hit">43</i><i class="on hit">49</i></div>
 <button class="btn" id="hit">Watch the match</button></section>
 
@@ -99,7 +137,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 
 <section class="story"><h2>Lighter balls get a small edge.</h2>
 <div class="duo"><div><b>11.1%</b><span>chance for the lightest balls</span></div><div><b>9.9%</b><span>chance for the heaviest</span></div></div>
-<p class="soft">Weight is the only thing that mattered. If you knew every ball’s exact weight and which set was loaded, the best line here would go from 1 in 40.5 million to about 1 in 27 million. PCSO picks the set at random, and its real history shows no favorite number.</p></section>
+<p class="soft">Weight is the only thing that mattered. If you knew every ball’s exact weight and which set was loaded, the best line here would go from 1 in 40.5 million to about 1 in 27 million. PCSO picks the set at random, and the real 6/58 history shows no favorite number.</p></section>
 
 <section class="story"><h2>The winning machine never won again.</h2>
 <p class="soft">We froze the machine behind the match, down to every ball’s weight, and changed one tiny thing at a time.</p>
@@ -114,7 +152,7 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 </style>
 <section class="facts"><div class="wrap">
 <details><summary>The full test results</summary>
-<p>The first 20,000 simulated draws, each compared with the 1,665 real results on file at the time: 33.3 million comparisons. The draw of February 25, 2018 was added afterwards.</p>
+<p>The first 20,000 simulated draws, each compared with the 1,665 real results on file at the time: 33.3 million comparisons. Three more real draws were added to the list afterwards. All tests on this page used 6/58.</p>
 <table><thead><tr><th>Matched</th><th>Simulator</th><th>Pure luck</th></tr></thead><tbody><tr><td>3 of 6</td><td>365,154</td><td>363,643</td></tr><tr><td>4 of 6</td><td>16,165</td><td>16,364</td></tr><tr><td>5 of 6</td><td>279</td><td>257</td></tr><tr><td>6 of 6</td><td>0</td><td>0.8</td></tr></tbody></table>
 <p>We also tried to improve the winning machine by breeding better ball weights on the 1,298 draws up to that night, then testing on the 367 that followed. Luck alone would put the improved machine between 0.6192 and 0.6223, so there is no real gain.</p>
 <table><thead><tr><th>Machine</th><th>Average matches on later draws</th></tr></thead><tbody><tr><td>Pure luck</td><td>0.6207</td></tr><tr><td>Winning machine</td><td>0.6211</td></tr><tr><td>Improved machine</td><td>0.6215</td></tr></tbody></table></details>
@@ -128,9 +166,13 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 <tr><td>Blower</td><td>250 Pa, about 21 m/s of air</td><td>Assumed. No public figure found</td></tr>
 <tr><td>Chamber</td><td>50 cm wide, 48 cm tall</td><td>Assumed</td></tr>
 <tr><td>Mixing</td><td>8 s, then at least 1 s between balls</td><td>Assumed</td></tr>
+<tr><td>Other games</td><td>The same machine and balls, just fewer of them</td><td>Assumed. PCSO is reported to use a different, two-chamber machine for Grand Lotto</td></tr>
 <tr><td>Physics</td><td>Central jet, swirling turbulence, bounces that keep 70 to 80% of impact speed</td><td>Simplified. Ball spin is only for show</td></tr></tbody></table></details>
+<details><summary>Where the real results come from</summary>
+<p>Published results from pcsodraw.com, compared draw by draw with LottoPCSO since 2022, with GMA News and PhilNews settling any differences. New results are added automatically after each 9 PM draw, once the sources agree. It can take a few hours.</p>
+<p>Lists start in January 2007 for 6/42, 6/45 and 6/49, in April 2010 for 6/55 and in February 2015 for 6/58. We left out 37 older draws because the records we found were unreadable or impossible. PCSO’s own results are the only official ones.</p></details>
 </div></section>
 </main>
 <footer><div class="wrap"><span>Unofficial. Not connected to PCSO.</span><span>Made by <a href="https://feynmanstudio.com">Feynman Studio</a>, <a href="mailto:hello@feynmanstudio.com">hello@feynmanstudio.com</a></span></div></footer>
-<script src="engine.js"></script><script type="module" src="app.js?v=3"></script>
+<script src="engine.js"></script><script type="module" src="main.js"></script>
 </body></html>

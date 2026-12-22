@@ -66,7 +66,7 @@ export function makeScene(canvas) {
     const q = new T.Mesh(geo, ghostMat); q.renderOrder = 3; q.visible = false; rig.add(q); ghosts.push(q);
   }
 
-  let yaw = .39, pitch = .1, vy = 0, drag = null, fly = [];
+  let yaw = .39, pitch = .1, vy = 0, drag = null, fly = [], n = N; // n: balls in this game
   canvas.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (!drag) return; vy = (e.clientX - drag[0]) * .007; yaw += vy; pitch = Math.max(-.12, Math.min(.5, pitch + (e.clientY - drag[1]) * .003)); drag = [e.clientX, e.clientY]; });
   for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () => drag = null);
@@ -77,13 +77,14 @@ export function makeScene(canvas) {
   const tilt = balls.map((_, i) => new T.Quaternion().setFromEuler(new T.Euler(((i * 1.7) % 1.1) - .55, ((i * 2.3) % .8) - .4, ((i * 1.1) % .5) - .25)));
   return {
     theme(dark) { for (const m of [back, front, tubeMat]) { m.uniforms.tint.value.set(dark ? '#aab4c4' : '#7f8a9c'); m.uniforms.shine.value = dark ? .5 : 1; } back.uniforms.base.value = dark ? .05 : .06; front.uniforms.base.value = dark ? .015 : .02; metal.color.set(dark ? '#6d6e75' : '#eceef2'); edgeMat.color.set(dark ? '#dfe6f2' : '#8d97a8'); edgeMat.opacity = dark ? .38 : .5; scene.environmentIntensity = dark ? .55 : .74; key.intensity = dark ? 1.5 : 1.35; floor.material.opacity = dark ? .9 : .5; },
+    count(k) { n = k; fly = []; },
     set(hex) { for (const b of balls) b.material.color.set(hex); },
     launch(i) { fly.push({ i, a: 0 }); },
-    reset() { fly = []; for (const b of balls) { b.visible = true; b.scale.setScalar(1); } },
+    reset() { fly = []; balls.forEach((b, i) => { b.visible = i < n; b.scale.setScalar(1); }); },
     draw(A, B, dt, spin, moving) {
       turn.setFromAxisAngle(Y, -yaw - Math.PI / 2);
       for (let i = 0; i < N; i++) {
-        const b = balls[i];
+        const b = balls[i]; if (i >= n) { b.visible = ghosts[i].visible = false; continue; }
         if (A.live[i]) { b.visible = true; b.position.set(A.x[i], A.y[i], A.z[i]); if (moving) { const s = Math.hypot(A.vx[i], A.vz[i]); if (s > .02) { ax.set(A.vz[i] / s, 0, -A.vx[i] / s); b.quaternion.premultiply(dq.setFromAxisAngle(ax, Math.min(.2, s * dt * 2.2))); } b.quaternion.slerp(facing.multiplyQuaternions(turn, tilt[i]), Math.min(1, dt * 1.5)); } }
         else if (!fly.some(f => f.i === i)) b.visible = false;
         const q = ghosts[i]; q.visible = !!(B && B.live[i]); if (q.visible) q.position.set(B.x[i], B.y[i], B.z[i]);
