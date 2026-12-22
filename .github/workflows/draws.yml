@@ -1,8 +1,11 @@
 name: Add new draws
 on:
   schedule:            # UTC. Manila is 8 hours ahead. Every night has a 9 PM draw
-    - cron: '37 13,14,16,23 * * *'
-    - cron: '37 3 * * *'
+    - cron: '11,23,35,47,59 13 * * *'   # 9:11 to 9:59 PM, every 12 minutes
+    - cron: '14,29,44,59 14 * * *'      # 10:14 to 10:59 PM
+    - cron: '21 15,16,18,21 * * *'      # late catch-ups overnight
+    - cron: '37 23 * * *'               # 7:37 AM, recheck everything
+    - cron: '37 3 * * *'                # 11:37 AM, recheck everything
   workflow_dispatch:
   push:
     paths: ['tools/**', '.github/workflows/draws.yml']
@@ -27,7 +30,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add draws
           git commit -m "New results: $(cat /tmp/changed)"
-          git pull --rebase
+          git pull --rebase -X theirs
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
       - name: Report problems

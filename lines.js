@@ -1,16 +1,11 @@
-// Latest results, and the visitor's own lines. Lines live only in this browser.
-import { GAMES, game, label, fmt, p2, hits, results, best, manila, nights, night } from './games.js';
+// The visitor's own lines. They live only in this browser.
+import { game, label, fmt, p2, hits, results, best, manila, nights, night, drawTime } from './games.js?v=5';
+import { balls } from './results.js?v=5';
 const $ = i => document.getElementById(i), KEY = 'lotto-lines-v1';
-let mine = [], sel = [], id = '658', open = () => {}, gone = null;
+let mine = [], sel = [], id = '658', gone = null;
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) mine = v.filter(l => game(l.g) && /^\d{4}-\d\d-\d\d$/.test(l.d) && Array.isArray(l.n) && l.n.length == 6 && l.n.every(Number.isInteger)); } catch (_) {} };
 const write = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); return true; } catch (_) { return false; } };
 const say = (t, undo) => { $('said').textContent = t; if (undo) { const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = undo; $('said').append(' ', b); } };
-const balls = (n, win) => n.map(x => `<i class="on${win && win.includes(x) ? ' hit' : ''}">${x}</i>`).join('');
-
-async function latest() {
-  const rows = await Promise.all(GAMES.map(async g => { try { return [g, (await results(g.id)).at(-1)]; } catch (_) { return [g, null]; } }));
-  $('latest').innerHTML = rows.map(([g, r]) => `<button data-g="${g.id}" aria-label="Open 6/${g.n}"><span><b>6/${g.n}</b> <em>${g.name}</em></span><span class="when">${r ? fmt(r.d, { weekday: 'short', month: 'short', day: 'numeric' }) : 'Didn’t load'}</span><span class="balls">${r ? balls(r.n) : ''}</span></button>`).join('');
-}
 
 // ---------- pick a line ----------
 function grid() {
@@ -48,16 +43,9 @@ async function show() {
     return `<section><header><h3>${label(s.g)}, ${night(s.d)}</h3><span>${state}</span></header>${s.r ? `<div class="won"><span>Result</span><span class="balls">${balls(s.r.n)}</span></div>` : ''}${s.L.map(l => `<div class="line"><span class="balls">${balls(l.n, s.r?.n)}</span>${s.r ? `<span class="got">${hits(l.n, s.r.n).length} of 6</span>` : ''}<button data-i="${mine.indexOf(l)}" aria-label="Remove ${l.n.join(' ')}">×</button></div>`).join('')}</section>`;
   }).join('');
 }
-async function refresh() { // look for new results while any saved line is due
-  const { day, hour } = manila(), due = new Set(); for (const l of mine) if (l.d < day || l.d == day && hour >= 21) due.add(l.g);
-  let news = false; for (const g of due) { const r = await results(g); if (!mine.some(l => l.g == g && l.d > r.at(-1).d && (l.d < day || l.d == day && hour >= 21))) continue; try { news = (await results(g, true)).at(-1).d != r.at(-1).d || news; } catch (_) {} }
-  if (news) { latest(); show(); } dates();
-}
-
 export function setLinesGame(g) { id = g; sel = []; $('mygame').textContent = label(g); $('typed').placeholder = g == '642' ? '03 11 19 24 36 41' : '08 20 31 37 42 45'; dates(); grid(); }
-export function initLines(openGame) {
-  open = openGame; read(); latest(); show();
-  $('latest').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.g, true); };
+export function initLines() {
+  read(); show(); drawTime.addEventListener('news', show); drawTime.addEventListener('clock', () => { dates(); show(); });
   $('grid').onclick = e => { const n = +e.target.dataset.n; if (!n) return; if (sel.includes(n)) sel = sel.filter(x => x != n); else if (sel.length < 6) sel.push(n); else return say('That’s six. Tap one to take it off first.'); say(''); grid(); };
   $('quick').onclick = () => { const a = Array.from({ length: game(id).n }, (_, i) => i + 1), r = new Uint32Array(6); crypto.getRandomValues(r); sel = [...r].map(x => a.splice(x % a.length, 1)[0]); say(''); grid(); };
   $('clear').onclick = () => { sel = []; say(''); grid(); }; $('save').onclick = () => { add([sel]); sel = []; grid(); };
@@ -65,5 +53,4 @@ export function initLines(openGame) {
   $('mine').onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; const i = +b.dataset.i; [gone] = mine.splice(i, 1); write(); show(); say('Line removed.', () => { mine.splice(i, 0, gone); write(); show(); say('Line restored.'); }); };
   $('copy').onclick = async () => { const t = [...mine].sort((a, b) => a.d < b.d ? -1 : 1).map(l => `${label(l.g)} ${l.d}: ${l.n.map(p2).join(' ')}`).join('\n'); try { await navigator.clipboard.writeText(t); say('Copied. Paste it into your notes as a backup.'); } catch (_) { say('Copying isn’t allowed here. Take a screenshot instead.'); } };
   addEventListener('storage', e => { if (e.key == KEY) { read(); show(); } });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); setInterval(() => { if (!document.hidden) refresh(); }, 6e5);
 }

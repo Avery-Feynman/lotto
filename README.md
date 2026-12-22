@@ -6,7 +6,8 @@ Unofficial and not connected to PCSO. It can't predict a real draw.
 
 - `index.html`: the page and its styles
 - `main.js`: the machine's controls, comparisons and the match replay
-- `lines.js`: latest results and saved lines (kept in the visitor's browser only)
+- `results.js`: tonight's draws, latest results, past draws and number counts
+- `lines.js`: saved lines (kept in the visitor's browser only)
 - `games.js`: the five games, their draw days, and loading results
 - `scene.js`: the 3D machine (uses three.js, in `three.module.min.js`)
 - `engine.js`: the physics
@@ -16,6 +17,6 @@ Unofficial and not connected to PCSO. It can't predict a real draw.
 
 ## New results
 
-The script reads up to four result sites per game. It adds a draw only when two agree and none disagree, or when at least three agree. If they split, nothing is added and the run fails, so GitHub emails the owner.
+GitHub checks every 12 to 15 minutes from 9:11 to 10:59 PM Manila time, then a few times overnight and in the morning. A page that's already open looks for new results every few minutes after a draw. The script reads up to four result sites per game. It adds a draw only when two agree and none disagree, or when at least three agree. If they split, nothing is added and the run fails, so GitHub emails the owner.
 
-Any push to `main` updates the live site. To run it on your computer: `python3 -m http.server`, then open http://localhost:8000.
+When you change any `.js` file, raise the `?v=` number everywhere it appears so browsers don't mix old and new files. Any push to `main` updates the live site. To run it on your computer: `python3 -m http.server`, then open http://localhost:8000.

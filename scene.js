@@ -1,9 +1,10 @@
 // The 3D machine: glass chamber, metal base and 58 numbered balls. Positions come from the physics in app.js.
-import * as T from './three.module.min.js';
+import * as T from './three.module.min.js?v=5';
 const R = .02, H = .24, N = 58;
 export const SETS = [['White', '#ffffff'], ['Yellow', '#ffe07a'], ['Pink', '#ffb3c7'], ['Blue', '#a9ccff'], ['Orange', '#ffc08a'], ['Green', '#b5e6b0']];
 
 export function makeScene(canvas) {
+  const small = matchMedia('(pointer:coarse)').matches; let sharp = small ? 1.75 : 2; // phones and tablets draw slightly fewer pixels
   const gl = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   gl.toneMapping = T.NeutralToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 10), rig = new T.Group(); scene.add(rig);
@@ -13,7 +14,7 @@ export function makeScene(canvas) {
   const box = (x, y, z, w, h, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); };
   box(0, 5, 0, 7, 7, 5); box(-5, 1.5, 2, 2, 6, 5); box(5, 1, 1, 1.2, 6, 3.5); box(0, 1, -5, 6, 3, 1.6); box(0, -4, 0, 8, 8, .35);
   const pm = new T.PMREMGenerator(gl); scene.environment = pm.fromScene(studio, .03).texture; pm.dispose();
-  const key = new T.DirectionalLight(0xffffff, 1.7); key.position.set(-.5, 1.3, .8); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.normalBias = .003;
+  const key = new T.DirectionalLight(0xffffff, 1.7); key.position.set(-.5, 1.3, .8); key.castShadow = true; key.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); key.shadow.radius = 5; key.shadow.normalBias = .003;
   Object.assign(key.shadow.camera, { left: -.35, right: .35, top: .35, bottom: -.4, near: .5, far: 2.6 }); scene.add(key);
 
   // glass
@@ -54,7 +55,7 @@ export function makeScene(canvas) {
   const floor = new T.Mesh(new T.PlaneGeometry(.44, .44), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = -.333; rig.add(floor);
 
   // balls
-  const geo = new T.SphereGeometry(R, 32, 24), balls = [], ghosts = [], aniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
+  const geo = new T.SphereGeometry(R, small ? 24 : 32, small ? 18 : 24), balls = [], ghosts = [], aniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
   function face(n) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 512, 256); x.fillStyle = x.strokeStyle = '#1d1d1f'; x.font = '700 104px -apple-system,BlinkMacSystemFont,InterV,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
     for (const u of [256, 0, 512]) { x.fillText(n, u, 134); if (n === 6 || n === 9) x.fillRect(u - 26, 180, 52, 8); }
@@ -70,13 +71,14 @@ export function makeScene(canvas) {
   canvas.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (!drag) return; vy = (e.clientX - drag[0]) * .007; yaw += vy; pitch = Math.max(-.12, Math.min(.5, pitch + (e.clientY - drag[1]) * .003)); drag = [e.clientX, e.clientY]; });
   for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () => drag = null);
-  const fit = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  const fit = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; gl.setPixelRatio(Math.min(sharp, devicePixelRatio || 1)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   const ro = new ResizeObserver(fit); ro.observe(canvas); fit();
   // balls tumble with their motion but drift back to show their number, so the draw stays readable
   const ax = new T.Vector3(), dq = new T.Quaternion(), facing = new T.Quaternion(), turn = new T.Quaternion(), Y = new T.Vector3(0, 1, 0);
   const tilt = balls.map((_, i) => new T.Quaternion().setFromEuler(new T.Euler(((i * 1.7) % 1.1) - .55, ((i * 2.3) % .8) - .4, ((i * 1.1) % .5) - .25)));
   return {
     theme(dark) { for (const m of [back, front, tubeMat]) { m.uniforms.tint.value.set(dark ? '#aab4c4' : '#7f8a9c'); m.uniforms.shine.value = dark ? .5 : 1; } back.uniforms.base.value = dark ? .05 : .06; front.uniforms.base.value = dark ? .015 : .02; metal.color.set(dark ? '#6d6e75' : '#eceef2'); edgeMat.color.set(dark ? '#dfe6f2' : '#8d97a8'); edgeMat.opacity = dark ? .38 : .5; scene.environmentIntensity = dark ? .55 : .74; key.intensity = dark ? 1.5 : 1.35; floor.material.opacity = dark ? .9 : .5; },
+    lighter() { if (sharp > 1.25) sharp = 1.25; else if (sharp > 1) sharp = 1; else gl.shadowMap.enabled = key.castShadow = false; fit(); },
     count(k) { n = k; fly = []; },
     set(hex) { for (const b of balls) b.material.color.set(hex); },
     launch(i) { fly.push({ i, a: 0 }); },

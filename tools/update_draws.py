@@ -1,7 +1,8 @@
 """Adds new PCSO results for 6/42, 6/45, 6/49, 6/55 and 6/58 to the files in draws/.
 
 A result is accepted when 2 sources agree and none disagree, or when at least 3 agree.
-Also rechecks the newest stored draw of each game. Exits with an error on a split or if results stop arriving.
+Runs on draw nights only look for that night's result. The morning run also rechecks the
+newest stored draw of each game and retries anything still missing. Exits with an error on a split or if results stop arriving.
 """
 import collections, datetime as D, html, pathlib, re, subprocess, sys
 
@@ -65,7 +66,7 @@ def look_up(game, d):
     return None, 'split' if len(votes) > 1 else 'waiting'
 
 
-def update(game, now):
+def update(game, now, full):
     """Returns (lines saved, problems)."""
     csv = DRAWS / f'{game}.csv'
     lines = csv.read_text().split()
@@ -74,7 +75,9 @@ def update(game, now):
     recent = {tuple(sorted(draws[d])) for d in sorted(draws)[-30:]}
     start = min(newest, now.date() - D.timedelta(RETRY_DAYS))
     for d in (start + D.timedelta(i) for i in range((now.date() - start).days + 1)):
-        if d.weekday() not in GAMES[game][1] or (d == now.date() and now.hour < 21) or (d in draws and d != newest):
+        if d.weekday() not in GAMES[game][1] or (d == now.date() and now.hour < 21) or (d in draws and (d != newest or not full)):
+            continue
+        if not full and (now.date() - d).days > 1:
             continue
         print(f'6/{game[1:]}', d, 'recheck' if d in draws else 'new')
         balls, state = look_up(game, d)
@@ -96,10 +99,11 @@ def update(game, now):
 
 def main():
     now = D.datetime.now(D.timezone(D.timedelta(hours=8)))  # Manila
+    full = 6 <= now.hour < 20 or '--full' in sys.argv
     changed, problems = [], []
     for game in GAMES:
         try:
-            a, b = update(game, now)
+            a, b = update(game, now, full)
         except Exception as e:  # one game's trouble must not stop the others
             a, b = [], [f'6/{game[1:]}: {e!r}']
         changed += a

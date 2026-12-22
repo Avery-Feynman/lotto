@@ -18,7 +18,7 @@ export function results(id, fresh) {
 }
 async function fetchCsv(id) {
   const url = `draws/${id}.csv?t=${Math.floor(Date.now() / 6e5)}`; // skip copies older than 10 minutes
-  for (let i = 0; ; i++) try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return await r.text(); } catch (e) { if (i > 1) throw e; await new Promise(f => setTimeout(f, 700)); }
+  for (let i = 0; ; i++) try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return await r.text(); } catch (e) { if (i > 1) throw e; await new Promise(f => setTimeout(f, 700)); }
 }
 export function best(real, o) { let b = -1, w = null; for (const r of real) { const h = hits(o, r.n).length; if (h >= b) { b = h; w = r; } } return [b, w]; }
 
@@ -30,3 +30,26 @@ export function nights(id, count) {
   return out;
 }
 export const night = iso => { const t = manila().day; return iso == t ? 'Tonight' : fmt(iso, { weekday: 'short', month: 'short', day: 'numeric' }); };
+
+// Search by date ("Aug 2024") or by numbers ("12 47"). Returns matching positions, oldest first.
+export function finder(real, max) {
+  const words = real.map(q => fmt(q.d, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toLowerCase().replace(/,/g, '').split(' '));
+  return text => { const q = text.toLowerCase().match(/[a-z0-9]+/g) || [], date = q.some(w => /[a-z]/.test(w) || +w > max); return real.map((_, i) => i).filter(i => q.every(w => date ? words[i].some(x => /^\d{1,2}$/.test(w) ? x == +w : x.startsWith(w)) : real[i].n.includes(+w))); };
+}
+
+// While the page is open, look for new results after each 9 PM draw. Fires 'news' with the game, and 'clock' when the night changes.
+export const drawTime = new EventTarget();
+const asked = {}; let clock = '';
+async function tick() {
+  if (document.hidden) return; const { day, hour } = manila(), c = day + (hour >= 21);
+  if (clock && c != clock) drawTime.dispatchEvent(new Event('clock')); clock = c;
+  for (const g of GAMES) {
+    const d = local(day); if (hour < 21) d.setDate(d.getDate() - 1); let back = 0; while (!g.days.includes(d.getDay())) { d.setDate(d.getDate() - 1); back++; }
+    const due = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    try {
+      const had = (await results(g.id)).at(-1).d; if (had >= due || Date.now() - (asked[g.id] || 0) < (back ? 36e5 : 24e4)) continue; // every 4 minutes on the night, then hourly
+      asked[g.id] = Date.now(); if ((await results(g.id, true)).at(-1).d > had) drawTime.dispatchEvent(new CustomEvent('news', { detail: g.id }));
+    } catch (_) {}
+  }
+}
+export function watchDraws() { tick(); setInterval(tick, 6e4); document.addEventListener('visibilitychange', tick); }

@@ -1,15 +1,15 @@
 /* global Engine */
-import { makeScene, SETS } from './scene.js';
-import { GAMES, game, label, fmt, p2, num, hits, results, best as closest } from './games.js';
-import { initLines, setLinesGame } from './lines.js';
+import { makeScene, SETS } from './scene.js?v=5';
+import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=5';
+import { initResults, setResultsGame } from './results.js?v=5';
+import { initLines, setLinesGame } from './lines.js?v=5';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- the chosen game ----------
-let id = '658', N = 58, Sim = Engine(58), real = [], words = [], total = '';
+let id = '658', N = 58, Sim = Engine(58), real = [], find = null, total = '';
 const best = o => closest(real, o), sims = { 58: Sim };
 function list(keep) {
-  const q = $('find').value.toLowerCase().match(/[a-z0-9]+/g) || [], date = q.some(w => /[a-z]/.test(w) || +w > N);
-  const ok = real.map((r, i) => i).filter(i => q.every(w => date ? words[i].some(x => /^\d{1,2}$/.test(w) ? x == +w : x.startsWith(w)) : real[i].n.includes(+w))).reverse();
+  const q = $('find').value.trim(), ok = (q ? find(q) : real.map((_, i) => i)).reverse();
   let h = q.length ? '' : `<option value="all">All ${total} real draws</option>`, y = 0;
   for (const i of ok) { const Y = real[i].d.slice(0, 4); if (Y != y) { h += (y ? '</optgroup>' : '') + `<optgroup label="${Y}">`; y = Y; } h += `<option value="${i}">${fmt(real[i].d)}:  ${real[i].n.map(p2).join(' ')}</option>`; }
   if (!ok.length) h = '<option value="all">No draw found, comparing with all</option>';
@@ -70,7 +70,7 @@ addEventListener('keydown', e => { if (e.key == 'Escape' && !$('panel').hidden) 
 for (const k in U) { $(k).addEventListener('input', labels); $(k).addEventListener('change', () => { labels(); start(); resetBatch(); }); }
 $('sets').onclick = e => { const b = e.target.closest('button'); if (!b) return; ballset = +b.dataset.s; paintSets(); start(); resetBatch(); };
 const pick = () => { if (over) result(); else trays(); resetBatch(); };
-$('real').onchange = pick; $('find').addEventListener('input', () => { const k = $('real').value; list(k); if ($('real').value != k) pick(); });
+$('real').onchange = pick; $('find').addEventListener('input', () => { if (!real.length) return; const k = $('real').value; list(k); if ($('real').value != k) pick(); });
 async function watch() {
   const e = $('hit'); if (!tape) { e.textContent = 'Loading…'; try { tape = await (await fetch('hit.json')).json(); } catch (_) { e.textContent = 'Couldn’t load it. Try again'; return; } e.textContent = 'Watch the match'; }
   await setGame('658'); $('find').value = ''; list(real.findIndex(q => q.d == '2024-08-11')); resetBatch(); setTwin(false); idle = false; begin(new Tape(), null); top();
@@ -88,14 +88,17 @@ function advance(n) {
     if (A.done && (!B || B.done)) { over = true; result(); if (A instanceof Tape) { A = A.sim(); A.taped = true; } }
   }
 }
+let seen = true, slow = 0, n60 = 0; const io = new IntersectionObserver(e => seen = e.at(-1).isIntersecting, { rootMargin: '80px' }); io.observe($('view'));
 function frame(now) {
-  const el = Math.min(40, now - last || 16); last = now; if (!idle) advance(Math.round(el * speed));
+  requestAnimationFrame(frame); const raw = now - last; last = now; if (!seen) return; // rest while the machine is off screen
+  if (raw < 200 && ++n60 > 40) { slow = slow * .97 + raw * .03; if (n60 > 160 && slow > 26) { scene?.lighter(); n60 = 0; slow = 0; } }
+  const el = Math.min(40, raw || 16); if (!idle) advance(Math.round(el * speed));
   if (!idle && !over) $('stat').textContent = A.t < A.c.mix ? 'Mixing' : A.out.length ? `${A.out.length} of 6 drawn` : 'Tube open';
   if (B && !idle) {
     if (over) $('gap').textContent = `The twin shares ${hits(A.out, B.out).length} of 6 numbers. It started one nanometre away.`;
     else { let s = 0, c = 0; for (let i = 0; i < N; i++) if (A.live[i] && B.live[i]) { s += Math.hypot(A.x[i] - B.x[i], A.y[i] - B.y[i], A.z[i] - B.z[i]); c++; } s /= c; $('gap').textContent = 'Twin is ' + (s < 1e-6 ? (s * 1e9).toFixed(2) + ' nanometres' : s < 1e-3 ? (s * 1e6).toFixed(0) + ' micrometres' : (s * 100).toFixed(1) + ' cm') + ' apart'; }
   }
-  scene?.draw(A, B, el / 1000, still ? 0 : 1, !idle && rest < 3000); requestAnimationFrame(frame);
+  scene?.draw(A, B, el / 1000, still ? 0 : 1, !idle && rest < 3000);
 }
 
 // ---------- run nonstop ----------
@@ -128,14 +131,18 @@ async function setGame(g, up) {
   id = g; N = game(g).n; Sim = sims[N] ??= Engine(N); real = []; if (g != '658' && ballset == 7) ballset = 1;
   for (const b of $('games').children) b.setAttribute('aria-pressed', b.dataset.g == g); for (const e of document.querySelectorAll('.gname')) e.textContent = label(g); $('nballs').textContent = N;
   document.title = `${label(g)} draw machine simulator | Feynman Studio`; try { localStorage.setItem('lotto-game', g); } catch (_) {}
-  scene?.count(N); paintSets(); $('sets').lastChild.hidden = g != '658'; $('find').value = ''; $('find').placeholder = N < 47 ? 'Aug 2024, or 12 37' : 'Aug 2024, or 12 47'; setLinesGame(g); start(!still); stop();
+  scene?.count(N); paintSets(); $('sets').lastChild.hidden = g != '658'; $('find').value = ''; $('find').placeholder = N < 47 ? 'Aug 2024, or 12 37' : 'Aug 2024, or 12 47'; setLinesGame(g); setResultsGame(g); start(!still); stop();
   try { const r = await results(g); if (id != g) return; real = r; } catch (_) { if (id == g) { $('found').textContent = 'The real draws didn’t load. Check your connection and refresh.'; } return; }
-  words = real.map(q => fmt(q.d, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toLowerCase().replace(/,/g, '').split(' ')); total = num(real.length);
+  find = finder(real, N); total = num(real.length);
   list(); $('count').textContent = total; $('since').textContent = real[0].d.slice(0, 4); resetBatch(); if (over) result();
 }
 
 // ---------- start, keeping settings if the page reloads ----------
 const wanted = () => { const h = location.hash.slice(1); return game(h) ? h : null; };
+drawTime.addEventListener('news', async e => { if (e.detail != id) return; real = await results(id); find = finder(real, N); total = num(real.length); $('count').textContent = total; const k = $('real').value; if (!ws.length) { list(k); } });
 addEventListener('hashchange', () => { if (wanted()) setGame(wanted(), true); });
-const boot = d => { for (const k in d?.c || {}) if ($(k)) $(k).value = d.c[k]; ballset = d?.c?.set || 1; let g = wanted() || d?.g; try { g ||= localStorage.getItem('lotto-game'); } catch (_) {} labels(); initLines(setGame); setGame(game(g) ? g : '658'); requestAnimationFrame(frame); };
+const boot = d => { for (const k in d?.c || {}) if ($(k)) $(k).value = d.c[k]; ballset = d?.c?.set || 1; let g = wanted() || d?.g; try { g ||= localStorage.getItem('lotto-game'); } catch (_) {} labels(); initResults(setGame); initLines(); watchDraws(); setGame(game(g) ? g : '658'); requestAnimationFrame(frame); };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ c: cfg(), g: id })); if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+
+// ---------- bottom bar on phones and tablets ----------
+{ const links = [...document.querySelectorAll('#bar a')], parts = links.map(a => $(a.hash.slice(1))); const mark = () => { const y = innerHeight * .4; let k = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top <= y) k = i; }); links.forEach((a, i) => i == k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }; let t = 0; addEventListener('scroll', () => { t ||= requestAnimationFrame(() => { t = 0; mark(); }); }, { passive: true }); mark(); }
