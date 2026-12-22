@@ -1,5 +1,5 @@
 // The 3D machines: a round drum, a tall diamond and our first diamond, with 58 numbered balls. Positions come from the physics in engine.js.
-import * as T from './three.module.min.js?v=10';
+import * as T from './three.module.min.js?v=11';
 const R = .02, N = 58;
 export const SETS = [['White', '#ffffff'], ['Yellow', '#ffe07a'], ['Pink', '#ffb3c7'], ['Blue', '#a9ccff'], ['Orange', '#ffc08a'], ['Green', '#b5e6b0']];
 
@@ -38,27 +38,31 @@ export function makeScene(canvas) {
   const hoop = (g, r, y, t, mat = metal, order = 4) => { const m = add(g, new T.Mesh(new T.TorusGeometry(r, t, 12, 128), mat), order); m.rotation.x = Math.PI / 2; m.position.y = y; return m; };
 
   // each machine: its glass, base, outlet, how big to draw it, and the path a drawn ball takes
-  function facets(g, prof) { // eight-sided glass from [height, radius] steps
-    const rings = prof.map(([y, r]) => Array.from({ length: 8 }, (_, i) => new T.Vector3(r * Math.cos(i * Math.PI / 4), y, r * Math.sin(i * Math.PI / 4)))), tri = [], edges = [];
-    for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < 8; i++) { const j = (i + 1) % 8, a = rings[k][i], b = rings[k][j], c = rings[k + 1][j], d = rings[k + 1][i]; tri.push(a, d, c, a, c, b); edges.push([a, d]); }
-    for (const q of rings) for (let i = 0; i < 8; i++) edges.push([q[i], q[(i + 1) % 8]]);
+  function facets(g, prof, n = 8) { // flat-sided glass from [height, radius] steps
+    const rings = prof.map(([y, r]) => Array.from({ length: n }, (_, i) => new T.Vector3(r * Math.cos(i * 2 * Math.PI / n), y, r * Math.sin(i * 2 * Math.PI / n)))), tri = [], edges = [];
+    for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = rings[k][i], b = rings[k][j], c = rings[k + 1][j], d = rings[k + 1][i]; tri.push(a, d, c, a, c, b); edges.push([a, d]); }
+    for (const q of rings) for (let i = 0; i < n; i++) edges.push([q[i], q[(i + 1) % n]]);
     const geo = new T.BufferGeometry().setFromPoints(tri); geo.computeVertexNormals(); add(g, new T.Mesh(geo, back), 1); add(g, new T.Mesh(geo, front), 5);
     const em = new T.InstancedMesh(new T.CylinderGeometry(.0013, .0013, 1, 8), edgeMat, edges.length);
     edges.forEach(([a, b], i) => { o.position.copy(a).add(b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize()); o.scale.set(1, a.distanceTo(b), 1); o.updateMatrix(); em.setMatrixAt(i, o.matrix); }); add(g, em, 6);
   }
   const plinth = (g, y, r) => { const m = lathe([[0, y - .004], [r + .004, y - .004], [r + .007, y - .007], [r + .007, y - .018], [r + .01, y - .023], [r + .048, y - .066], [r + .056, y - .073], [r + .058, y - .077], [r + .058, y - .089], [r + .055, y - .092], [0, y - .092]]); m.receiveShadow = true; g.add(m); const v = new T.Mesh(new T.CircleGeometry(r, 64), grilleMat); v.rotation.x = -Math.PI / 2; v.position.y = y - .001; v.receiveShadow = true; g.add(v); };
+  const plate = (g, y, r, w) => { // a low, wide base: vent of radius r, w across the foot
+    const P = [[0, y - .003], [r + .003, y - .003], [r + .006, y - .006]]; for (let i = 0; i <= 14; i++) { const u = i / 14; P.push([r + .008 + (w - r - .012) * u, y - .008 - .013 * u * u]); } P.push([w, y - .025], [w + .001, y - .03], [w + .001, y - .047], [w - .003, y - .051], [0, y - .051]);
+    const m = lathe(P); m.receiveShadow = true; g.add(m); const v = new T.Mesh(new T.CircleGeometry(r, 64), grilleMat); v.rotation.x = -Math.PI / 2; v.position.y = y - .001; v.receiveShadow = true; g.add(v); };
   const collar = (g, y, r) => g.add(lathe([[.031, y - .002], [r + .003, y - .002], [r + .006, y + .001], [r + .006, y + .01], [r + .003, y + .013], [.036, y + .013], [.033, y + .016], [.033, y + .026], [.030, y + .028], [.029, y + .026], [.029, y - .002]]));
   const KINDS = {
     classic: { size: 1, mid: 0, foot: -.333, from: .225, to: .34, make(g) { facets(g, [[-.24, .07], [-.03, .25], [.03, .25], [.24, .07]]); plinth(g, -.24, .07); collar(g, .24, .07); pipe(g, .0275, .262, .362, 7); } },
-    tall: { size: .735, mid: .195, foot: -.293, from: .14, to: .676, make(g) { facets(g, [[-.2, .07], [-.012, .225], [.012, .225], [.62, .05]]); plinth(g, -.2, .07); collar(g, .62, .05); pipe(g, .0275, .642, .712, 7); pipe(g, .029, .13, .62); hoop(g, .029, .13, .0022); } },
-    drum: { size: 1, mid: -.008, foot: -.343, from: .06, to: .306, make(g) {
-      const ball = new T.SphereGeometry(.2515, 96, 64); add(g, new T.Mesh(ball, back), 1); add(g, new T.Mesh(ball, front), 5);
+    tall: { size: .755, mid: .186, foot: -.282, from: .11, to: .616, make(g) { facets(g, [[-.23, .064], [-.008, .262], [.008, .262], [.56, .062]], 6); plate(g, -.23, .064, .19); collar(g, .56, .06); pipe(g, .0275, .582, .652, 7);
+      add(g, new T.Mesh(new T.LatheGeometry([[.0515, .1], [.045, .112], [.036, .136], [.0295, .17], [.029, .56]].map(p => new T.Vector2(...p)), 64), tubeMat), 4); hoop(g, .0515, .1, .0024); } }, // the tube flares at its mouth
+    drum: { size: .875, mid: .024, foot: -.358, from: .11, to: .371, make(g) {
+      const ball = new T.SphereGeometry(.3165, 96, 64); add(g, new T.Mesh(ball, back), 1); add(g, new T.Mesh(ball, front), 5);
       // a slim seam where the two halves meet
-      plinth(g, -.242, .066); collar(g, .243, .062); pipe(g, .0275, .27, .342, 7); pipe(g, .029, .05, .245); hoop(g, .029, .05, .0022); const seam = hoop(g, .2525, 0, .0024, metal, 6); seam.castShadow = false;
+      plate(g, -.306, .072, .2); collar(g, .308, .068); pipe(g, .0275, .335, .407, 7); pipe(g, .029, .1, .31); hoop(g, .029, .1, .0022); const seam = hoop(g, .3175, 0, .0026, metal, 6); seam.castShadow = false;
     } }
   };
   const body = {}; let now = null, kind = '';
-  function shape(k) { if (k == kind) return; kind = k; now = KINDS[k]; if (!body[k]) { body[k] = new T.Group(); now.make(body[k]); rig.add(body[k]); } for (const q in body) body[q].visible = q == k; rig.scale.setScalar(now.size); floor.position.y = now.foot; floor.scale.setScalar(k == 'tall' ? 1.05 : 1); }
+  function shape(k) { if (k == kind) return; kind = k; now = KINDS[k]; if (!body[k]) { body[k] = new T.Group(); now.make(body[k]); rig.add(body[k]); } for (const q in body) body[q].visible = q == k; rig.scale.setScalar(now.size); floor.position.y = now.foot; floor.scale.setScalar(k == 'classic' ? 1 : 1.5); }
 
   // soft contact shadow
   const sc = document.createElement('canvas'); sc.width = sc.height = 256; const sx = sc.getContext('2d'), g = sx.createRadialGradient(128, 128, 20, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(.55, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = g; sx.fillRect(0, 0, 256, 256);

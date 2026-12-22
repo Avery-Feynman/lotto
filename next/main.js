@@ -1,9 +1,9 @@
 /* global Engine */
-import { makeScene, SETS } from './scene.js?v=10';
-import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=10';
-import { initResults, setResultsGame } from './results.js?v=10';
-import { initLines, setLinesGame } from './lines.js?v=10';
-import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=10';
+import { makeScene, SETS } from './scene.js?v=11';
+import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=11';
+import { initResults, setResultsGame } from './results.js?v=11';
+import { initLines, setLinesGame } from './lines.js?v=11';
+import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=11';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- the chosen game ----------
@@ -104,7 +104,7 @@ function frame(now) {
     if (over) $('gap').textContent = `The twin shares ${hits(A.out, B.out).length} of 6 numbers. It started one nanometre away.`;
     else { let s = 0, c = 0; for (let i = 0; i < N; i++) if (A.live[i] && B.live[i]) { s += Math.hypot(A.x[i] - B.x[i], A.y[i] - B.y[i], A.z[i] - B.z[i]); c++; } s /= c; $('gap').textContent = 'Twin is ' + (s < 1e-6 ? (s * 1e9).toFixed(2) + ' nanometres' : s < 1e-3 ? (s * 1e6).toFixed(0) + ' micrometres' : (s * 100).toFixed(1) + ' cm') + ' apart'; }
   }
-  if (isOn()) { blower(idle || rest > 2500 ? 0 : A.V * Math.min(1, A.t)); knocks(A.knocks); } A.knocks.length = 0; if (B) B.knocks.length = 0;
+  if (isOn()) { blower(idle || rest > 2500 ? 0 : A.V * Math.min(1, A.t / .4)); knocks(A.knocks); } A.knocks.length = 0; if (B) B.knocks.length = 0;
   scene?.draw(A, B, el / 1000, still ? 0 : 1, !idle && rest < 3000, speed);
 }
 
@@ -127,7 +127,7 @@ $('run').onclick = () => {
 };
 
 // ---------- nanometre chart: average gap between two machines that start 1 nm apart, log10 metres, every 0.25 s ----------
-const TWIN = [-10.76, -9.63, -8.98, -8.19, -6.74, -4.35, -1.44, -0.77, -0.70, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69, -0.69];
+const TWIN = [-10.76, -9.58, -8.17, -5.95, -3.36, -1.09, -0.65, -0.60, -0.60, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.59, -0.60, -0.59, -0.59, -0.59];
 { const sv = $('tw'), draw = () => { const w = sv.clientWidth, h = 260, l = 58, b = 30, x = s => l + s / 7.75 * (w - l - 6), y = v => 12 + (-v) / 13 * (h - b - 12), yb = y(Math.log10(.02)); let o = ''; for (const [v, t] of [[0, '1 m'], [-3, '1 mm'], [-6, '1 µm'], [-9, '1 nm']]) o += `<line x1="${l}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 12}" y="${y(v) + 5}" text-anchor="end">${t}</text>`; for (let s = 0; s < 8; s += 2) o += `<text x="${x(s)}" y="${h - 4}" text-anchor="middle">${s} s</text>`; o += `<line x1="${l}" x2="${w}" y1="${yb}" y2="${yb}" stroke="var(--soft)" stroke-dasharray="3 5"/><text x="${w}" y="${yb + 20}" text-anchor="end">half a ball apart</text><polyline fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${TWIN.map((v, i) => x(i * .25) + ',' + y(v)).join(' ')}"/>`; sv.innerHTML = o; }; const ro = new ResizeObserver(draw); ro.observe(sv); }
 
 // ---------- switch games ----------

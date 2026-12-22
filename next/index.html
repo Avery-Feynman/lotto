@@ -154,9 +154,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <svg id="tw" role="img" aria-label="Average distance between the balls of two machines that start one nanometre apart. It passes half a ball width within two seconds."></svg>
 <button class="btn q" id="trytwin">See it with a twin</button></section>
 
-<section class="story"><h2>Lighter balls get a tiny edge.</h2>
-<div class="duo"><div><b>10.5%</b><span>chance for the lightest balls</span></div><div><b>10.2%</b><span>chance for the heaviest</span></div></div>
-<p class="soft">Weight is the only thing that mattered. If you knew every ball’s exact weight and which set was loaded, the best line here would go from 1 in 40.5 million to about 1 in 37 million. PCSO picks the set at random, and the real 6/58 history shows no favorite number.</p></section>
+<section class="story"><h2>Lighter balls get a small edge.</h2>
+<div class="duo"><div><b>10.7%</b><span>chance for the lightest balls</span></div><div><b>9.9%</b><span>chance for the heaviest</span></div></div>
+<p class="soft">Weight is the only thing that mattered. If you knew every ball’s exact weight and which set was loaded, the best line here would go from 1 in 40.5 million to about 1 in 31 million. PCSO picks the set at random, and the real 6/58 history shows no favorite number.</p></section>
 
 <section class="story"><h2>The winning machine never won again.</h2>
 <p class="soft">We froze the version 1 machine behind the match, down to every ball’s weight, and changed one tiny thing at a time.</p>
@@ -171,8 +171,8 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 </style>
 <section class="facts"><div class="wrap">
 <details><summary>The full test results</summary>
-<p>We ran 20,000 draws on our round 6/58 drum and compared each one with all 1,668 real 6/58 results through December 20, 2026. That’s 33.4 million comparisons. One draw matched a real result exactly: May 15, 2015. Luck alone predicts about one.</p>
-<table><thead><tr><th>Matched</th><th>Simulator</th><th>Pure luck</th></tr></thead><tbody><tr><td>3 of 6</td><td>364,049</td><td>364,299</td></tr><tr><td>4 of 6</td><td>16,467</td><td>16,393</td></tr><tr><td>5 of 6</td><td>249</td><td>257</td></tr><tr><td>6 of 6</td><td>1</td><td>0.8</td></tr></tbody></table>
+<p>We ran 40,000 draws on our round 6/58 drum and compared each one with all 1,668 real 6/58 results through December 20, 2026. That’s 66.7 million comparisons. None matched a real result exactly. Luck alone predicts one or two.</p>
+<table><thead><tr><th>Matched</th><th>Simulator</th><th>Pure luck</th></tr></thead><tbody><tr><td>3 of 6</td><td>728,008</td><td>728,597</td></tr><tr><td>4 of 6</td><td>32,829</td><td>32,787</td></tr><tr><td>5 of 6</td><td>520</td><td>514</td></tr><tr><td>6 of 6</td><td>0</td><td>1.6</td></tr></tbody></table>
 <p>Before that, we tried to improve the version 1 machine that made the match above by breeding better ball weights on the 1,298 draws up to that night, then testing on the 367 that followed. Luck alone would put the improved machine between 0.6192 and 0.6223, so there is no real gain.</p>
 <table><thead><tr><th>Machine</th><th>Average matches on later draws</th></tr></thead><tbody><tr><td>Pure luck</td><td>0.6207</td></tr><tr><td>Winning machine</td><td>0.6211</td></tr><tr><td>Improved machine</td><td>0.6215</td></tr></tbody></table></details>
 <details><summary>What’s real and what’s assumed</summary>
@@ -184,9 +184,9 @@ footer{padding:26px 0 44px;font-size:14.5px;color:var(--soft)}footer .wrap{displ
 <tr><td>Ball sets</td><td>Six, one per color</td><td>Same document. Colors and individual weights here are made up</td></tr>
 <tr><td>Start</td><td>9:00 PM</td><td>PCSO schedule. The exact second isn’t published</td></tr>
 <tr><td>Blower</td><td>350 Pa, about 24 m/s of air</td><td>Assumed. No public figure found.</td></tr>
-<tr><td>Size</td><td>Drum: 50 cm across. Diamond: 45 cm wide, 82 cm tall</td><td>Estimated from the video by comparing with the balls</td></tr>
+<tr><td>Size</td><td>Drum: 63 cm across. Diamond: about 50 cm wide, 79 cm tall</td><td>Estimated from the video by comparing with the balls</td></tr>
 <tr><td>Timing</td><td>First ball after about 13 s, then one about every 10 s for 6/55 and 6/58, and every 16 s for 6/42, 6/45 and 6/49</td><td>Timed on PCSO’s own recordings of the December 18, 19 and 20, 2026 draws. Our test runs mix for 8 s and wait only 1 s between balls, to save time</td></tr>
-<tr><td>Mixing</td><td>Air in both machines</td><td>Assumed for the drum. We couldn’t tell from the video whether PCSO’s drum uses air or paddles</td></tr>
+<tr><td>Mixing</td><td>Air from below in both machines</td><td>In PCSO’s video, the balls shoot straight up from the middle the moment mixing starts</td></tr>
 <tr><td>Physics</td><td>Balls bounce, grip, spin and curve. The balls slow the air jet and push it aside</td><td>Simplified. Turbulence and grip are assumed</td></tr></tbody></table></details>
 <details><summary>Where the real results come from</summary>
 <p>Published results from pcsodraw.com, compared draw by draw with LottoPCSO since 2022, with GMA News and PhilNews settling any differences. New results are added automatically after each 9 PM draw, once the sources agree. That’s often within the hour, but it can take longer.</p>
@@ -212,5 +212,5 @@ button,select,summary,a{touch-action:manipulation;-webkit-tap-highlight-color:tr
 </style>
 <dialog id="card" aria-label="Your lines as a picture"><img id="cardimg" alt=""><p id="cardsay" aria-live="polite"></p><div><button class="btn" id="cardgo">Share</button><button class="btn q" id="cardsave">Save</button><button class="btn q" id="cardx">Close</button></div></dialog>
 <nav id="bar" aria-label="Sections"><a href="#top">Machine</a><a href="#results">Results</a><a href="#lines">Lines</a><a href="#compare">Compare</a><a href="../lab.html">Lab</a></nav>
-<script src="engine.js?v=10"></script><script type="module" src="main.js?v=10"></script>
+<script src="engine.js?v=11"></script><script type="module" src="main.js?v=11"></script>
 </body></html>
