@@ -1,5 +1,5 @@
 // Turns one night's saved lines into a picture to share or save. Drawn in this browser; nothing is uploaded.
-import { game, label, fmt, hits, night, nights, jackpot, money } from './games.js?v=9';
+import { game, label, fmt, hits, night, nights, jackpot, special, money } from './games.js?v=12';
 const $ = i => document.getElementById(i), F = '-apple-system,BlinkMacSystemFont,InterV,system-ui,sans-serif'; let file = null, url = '';
 const load = src => new Promise(f => { const m = new Image(); m.onload = () => f(m); m.onerror = () => f(null); m.src = src; });
 
@@ -12,7 +12,7 @@ async function draw({ g, d, L, r }) {
   x.fillStyle = '#060607'; x.fillRect(0, 0, W, H); const bg = x.createRadialGradient(540, 120, 40, 540, 200, 1150); bg.addColorStop(0, '#26272c'); bg.addColorStop(1, '#06060700'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   text(`${label(g)} ${game(g).name}`, 84, 138, 38, 600, '#a1a1a6'); text(fmt(d, { month: 'long', day: 'numeric', year: 'numeric' }), W - 84, 138, 34, 500, '#a1a1a6', 'right');
   const top = r ? `${best} of 6` : L.length == 1 ? 'My line' : 'My lines'; text(top, 78, 286, 128, 700, '#f5f5f7', 'left', -5);
-  const j = await jackpot(g), sub = r ? (best == 6 ? 'All six numbers' : L.length == 1 ? 'matched on my line' : `on the best of my ${L.length} lines`) : j?.w === 0 && d == nights(g, 1)[0] ? `Playing for ${money(j.p)} or more` : `The draw is at 9 PM`; text(sub, 84, 350, 38, 500, '#a1a1a6');
+  const j = await jackpot(g), x9 = r ? null : await special(g, d), sub = r ? (best == 6 ? 'All six numbers' : L.length == 1 ? 'matched on my line' : `on the best of my ${L.length} lines`) : x9 ? `Playing for the ${money(x9.p)} ${x9.n}` : j?.w === 0 && d == nights(g, 1)[0] ? `Playing for ${money(j.p)} or more` : `The draw is at 9 PM`; text(sub, 84, 350, 38, 500, '#a1a1a6');
   let y = 440; if (r) { x.fillStyle = '#ffffff12'; x.beginPath(); x.roundRect ? x.roundRect(60, y, W - 120, 176, 44) : x.rect(60, y, W - 120, 176); x.fill(); text('Result', 104, y + 101, 36, 600, '#a1a1a6'); r.n.forEach((n, i) => ball(n, 322 + i * 122, y + 88, 52)); y += 216; }
   const step = Math.min(128, (1170 - y) / shown.length), q = Math.min(52, step * .43), m = r ? 0 : (1170 - y - step * shown.length) / 3.2; shown.forEach((l, k) => { const cy = y + m + step * (k + .5), h = r ? hits(l.n, r.n) : []; if (r) text(`${h.length} of 6`, 104, cy + 13, 36, 650, h.length == best && best ? '#f5f5f7' : '#8e8e93'); l.n.forEach((n, i) => ball(n, r ? 322 + i * 122 : 170 + i * 148, cy, r ? q : Math.min(60, step * .45), h.includes(n), r && !h.includes(n))); });
   if (L.length > shown.length) text(`and ${L.length - shown.length} more`, W / 2, 1206, 32, 500, '#8e8e93', 'center');

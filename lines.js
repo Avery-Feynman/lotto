@@ -1,7 +1,7 @@
 // The visitor's own lines. They live only in this browser.
-import { game, label, fmt, p2, hits, results, best, manila, nights, night, drawTime } from './games.js?v=9';
-import { balls } from './results.js?v=9';
-import { openCard, initCard } from './share.js?v=9';
+import { game, label, fmt, p2, hits, results, best, manila, nights, night, drawTime } from './games.js?v=12';
+import { balls } from './results.js?v=12';
+import { openCard, initCard } from './share.js?v=12';
 const $ = i => document.getElementById(i), KEY = 'lotto-lines-v1';
 let mine = [], sel = [], id = '658', turn = 0, sets = [];
 const name = l => `${l.g} ${l.d} ${l.n.join('-')}`;

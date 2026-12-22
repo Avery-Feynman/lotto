@@ -17,6 +17,7 @@ Unofficial and not connected to PCSO. It can't predict a real draw.
 - `share.js`: turns saved lines into a picture
 - `draws/`: every real draw on file, one file per game. From about mid-2008 the balls are in draw order
 - `draws/jackpots.json`: the jackpot and number of winners in each game's last draw
+- `draws/special.json`: jackpots PCSO sets ahead of time, such as the Christmas one, added by hand
 - `sw.js`: lets the site open offline. It always tries the network first
 - `hit.json`: recording of the simulated 6/58 draw that matched August 11, 2024
 - `tools/update_draws.py`: adds new results. GitHub runs it after each draw (`.github/workflows/draws.yml`)
