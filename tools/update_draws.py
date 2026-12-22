@@ -100,18 +100,23 @@ def jackpot(game, d, balls):
     return {'d': str(d), 'p': pesos, 'w': agree[0] if len(agree) > 1 and len(set(agree)) == 1 else None}
 
 
-def update_jackpots(full):
-    """Refreshes the newest draw's jackpot for each game. Never fails the run: results matter more."""
+def update_jackpots(now, full):
+    """Refreshes the newest draw's jackpot for each game. Never fails the run: results matter more.
+
+    On December 22, 2026 the sites printed 0 winners at first, then 1. So 0 winners only counts in the daytime
+    recheck, and a winner is never turned back into 0."""
     file, changed = DRAWS / 'jackpots.json', []
     pots = json.loads(file.read_text()) if file.exists() else {}
     for game in GAMES:
         try:
             day, *balls = (DRAWS / f'{game}.csv').read_text().split()[-1].split(',')
             old = pots.get(game, {})
-            if old.get('d') == day and old.get('w') is not None and not full:
+            if old.get('d') == day and not full and (old.get('w') is not None or now.hour < 21):
                 continue
             print(f'6/{game[1:]}', day)
             new = jackpot(game, D.date.fromisoformat(day), [int(b) for b in balls])
+            if new and new['w'] == 0 and (not full or old.get('d') == day and old.get('w')):
+                new['w'] = None
             if new and new != old and not (old.get('d') == day and old.get('p') == new['p'] and new['w'] is None):
                 pots[game] = new
                 changed.append(f"6/{game[1:]} jackpot {new['p']:,.2f}, winners {'?' if new['w'] is None else new['w']}")
@@ -155,7 +160,7 @@ def update(game, now, full):
 
 def main():
     now = D.datetime.now(D.timezone(D.timedelta(hours=8)))  # Manila
-    full = 6 <= now.hour < 20 or '--full' in sys.argv
+    full = now.hour in (7, 8, 11, 12) or '--full' in sys.argv  # the two daytime rechecks, even if they start late
     changed, problems = [], []
     for game in GAMES:
         try:
@@ -164,7 +169,7 @@ def main():
             a, b = [], [f'6/{game[1:]}: {e!r}']
         changed += a
         problems += b
-    changed += update_jackpots(full)
+    changed += update_jackpots(now, full)
     print('Saved:', changed or 'nothing new', '\nProblems:', problems or 'none')
     if len(sys.argv) > 2:
         pathlib.Path(sys.argv[1]).write_text('; '.join(changed))
