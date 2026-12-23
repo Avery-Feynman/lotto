@@ -26,4 +26,8 @@ Unofficial and not connected to PCSO. It can't predict a real draw.
 
 GitHub checks every 12 to 15 minutes from 9:11 to 10:59 PM Manila time, then a few times overnight and in the morning. A page that's already open looks for new results every few minutes after a draw. The script reads up to four result sites per game. It adds a draw only when two agree and none disagree, or when at least three agree. Jackpots are checked the same way. If they split, nothing is added and the run fails, so GitHub emails the owner.
 
+## Cloudflare version (being tested)
+
+The same files can also run on Cloudflare, which then finds new results itself instead of waiting for GitHub's timer. `worker/results.js` holds the result rules, the same as `tools/update_draws.py`, so change both together. `worker/index.js` serves the site and runs the checks, one game at a time, on the schedule in `wrangler.jsonc`. New results are kept in a Cloudflare KV store called `lotto-results` and added to the files from this repo when a page asks for them. `/status.json` shows the latest checks. `_headers` sets the security headers and `.assetsignore` lists what isn't published.
+
 When you change any `.js` file, raise the `?v=` number everywhere it appears (and `NAME` and `V` in `sw.js`) so browsers don't mix old and new files. Any push to `main` updates the live site. To run it on your computer: `python3 -m http.server`, then open http://localhost:8000.

@@ -1,0 +1,12 @@
+{
+  "name": "lotto",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": { "directory": "./", "binding": "ASSETS", "html_handling": "none", "run_worker_first": ["/draws/*"] },
+  "kv_namespaces": [{ "binding": "LOTTO", "id": "1bac147b165e4c8e8fa077015ae7ef7d" }],
+  // UTC. Every 2 minutes from 9 to 11 PM in Manila, then every 10 minutes until 2 AM and from 7 AM to 8 PM
+  "triggers": { "crons": ["*/2 13-14 * * *", "*/10 0-11,15-17,23 * * *"] }
+}
