@@ -160,7 +160,11 @@ def update(game, now, full):
 
 def main():
     now = D.datetime.now(D.timezone(D.timedelta(hours=8)))  # Manila
-    full = now.hour in (7, 8, 11, 12) or '--full' in sys.argv  # the two daytime rechecks, even if they start late
+    try:  # GitHub's timer often runs late or not at all, so any daytime run finishes a winner count left open overnight
+        unsure = any(j.get('w') is None for j in json.loads((DRAWS / 'jackpots.json').read_text()).values())
+    except Exception:
+        unsure = False
+    full = now.hour in (7, 8, 11, 12) or 7 <= now.hour < 20 and unsure or '--full' in sys.argv
     changed, problems = [], []
     for game in GAMES:
         try:
