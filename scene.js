@@ -1,5 +1,5 @@
 // The 3D machines: a round drum, a tall diamond and our first diamond, with 58 numbered balls. Positions come from the physics in engine.js.
-import * as T from './three.module.min.js?v=15';
+import * as T from './three.module.min.js?v=16';
 const R = .02, N = 58;
 export const SETS = [['White', '#ffffff'], ['Yellow', '#ffe07a'], ['Pink', '#ffb3c7'], ['Blue', '#a9ccff'], ['Orange', '#ffc08a'], ['Green', '#b5e6b0']];
 

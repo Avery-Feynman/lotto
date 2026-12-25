@@ -1,9 +1,9 @@
 // Check a ticket: read a photo of a PCSO ticket on this device, let the visitor fix what was read, then compare with the draw.
 // The photo never leaves the phone. The reader (tesseract.js, in ocr/) loads the first time it's needed and is kept for next time.
-import { GAMES, game, label, fmt, p2, results, manila, nights, night, jackpot, money, num } from './games.js?v=15';
-import { readTicket, wins, PRIZES, NEW_PRIZES, NIGHTS } from './scan.js?v=15';
-import { saveLines } from './lines.js?v=15';
-const $ = i => document.getElementById(i), V = '?v=15';
+import { GAMES, game, label, fmt, p2, results, manila, nights, night, jackpot, money, num } from './games.js?v=16';
+import { readTicket, wins, PRIZES, NEW_PRIZES, NIGHTS } from './scan.js?v=16';
+import { saveLines } from './lines.js?v=16';
+const $ = i => document.getElementById(i), V = '?v=16';
 let g = '642', day = '', lines = [], seen = [], reader = null, busy = false, photo = '';
 
 // ---------- the reader ----------
@@ -61,9 +61,9 @@ async function dates() {
   $('ckday').value = day;
 }
 function form() {
-  $('ckgame').value = g; dates();
+  $('ckgame').value = g; const picked = dates();
   $('cklines').innerHTML = lines.map((l, i) => `<div class="ckl" data-i="${i}"><b>${'ABCDEFGHIJ'[i]}</b><span>${l.n.map((x, j) => `<input value="${x === '' ? '' : p2(x)}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Line ${'ABCDEFGHIJ'[i]}, number ${j + 1}"${l.q[j] ? ' class="q"' : ''} data-j="${j}">`).join('')}</span><button class="x" aria-label="Remove line ${'ABCDEFGHIJ'[i]}">×</button></div>`).join('');
-  $('ckadd').hidden = lines.length >= 10; out();
+  $('ckadd').hidden = lines.length >= 10; picked.then(out); // the draw date is settled first
 }
 const max = () => game(g).n;
 function bad(l) {

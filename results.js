@@ -1,5 +1,5 @@
 // The Results section: tonight's draws, then the chosen game's latest result, past draws and number counts.
-import { GAMES, game, label, fmt, num, results, manila, nights, night, finder, drawTime, jackpot, special, money } from './games.js?v=15';
+import { GAMES, game, label, fmt, num, results, manila, nights, night, finder, drawTime, jackpot, special, money } from './games.js?v=16';
 const $ = i => document.getElementById(i), day = { weekday: 'short', month: 'short', day: 'numeric' };
 export const balls = (n, win) => n.map(x => `<i class="on${win && win.includes(x) ? ' hit' : ''}">${x}</i>`).join('');
 let id = '658', real = [], find = null, shown = 12, span = 'all', open = () => {};

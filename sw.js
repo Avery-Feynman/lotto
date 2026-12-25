@@ -1,6 +1,6 @@
 // Offline copy. Always asks the network first, so visitors get fresh results and new versions; the saved copy is only a fallback.
-const NAME = 'lotto-15', V = '?v=15';
-const FILES = ['./', 'lab.html', 'inter.woff2', 'icon.svg?v=15', 'manifest.webmanifest?v=15', ...['engine', 'main', 'lines', 'results', 'games', 'scene', 'stats', 'lab', 'sound', 'share', 'check', 'scan', 'three.module.min'].map(f => f + '.js' + V), ...['642', '645', '649', '655', '658'].map(g => `draws/${g}.csv`), 'draws/jackpots.json', 'draws/special.json', 'icon-v4-192.png'];
+const NAME = 'lotto-16', V = '?v=16';
+const FILES = ['./', 'lab.html', 'inter.woff2', 'icon.svg?v=16', 'manifest.webmanifest?v=16', ...['engine', 'main', 'lines', 'results', 'games', 'scene', 'stats', 'lab', 'sound', 'share', 'check', 'scan', 'three.module.min'].map(f => f + '.js' + V), ...['642', '645', '649', '655', '658'].map(g => `draws/${g}.csv`), 'draws/jackpots.json', 'draws/special.json', 'icon-v4-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => Promise.allSettled(FILES.map(f => c.add(f))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('lotto-') && n != NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

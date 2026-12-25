@@ -1,9 +1,9 @@
 /* global Engine */
-import { makeScene, SETS } from './scene.js?v=15';
-import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=15';
-import { initResults, setResultsGame } from './results.js?v=15';
-import { initLines, setLinesGame } from './lines.js?v=15';
-import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=15';
+import { makeScene, SETS } from './scene.js?v=16';
+import { GAMES, game, label, fmt, p2, num, hits, results, finder, drawTime, watchDraws, best as closest } from './games.js?v=16';
+import { initResults, setResultsGame } from './results.js?v=16';
+import { initLines, setLinesGame } from './lines.js?v=16';
+import { setSound, isOn, hush, blower, knocks, chime } from './sound.js?v=16';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- the chosen game ----------
@@ -148,7 +148,7 @@ async function setGame(g, up) {
 const wanted = () => { const h = location.hash.slice(1); return game(h) ? h : null; };
 drawTime.addEventListener('news', async e => { if (e.detail != id) return; real = await results(id); find = finder(real, N); total = num(real.length); $('count').textContent = total; const k = $('real').value; if (!ws.length) { list(k); } });
 addEventListener('hashchange', () => { if (wanted()) setGame(wanted(), true); });
-const boot = d => { for (const k in d?.c || {}) if ($(k)) $(k).value = d.c[k]; ballset = d?.c?.set || 1; let g = wanted() || d?.g; try { g ||= localStorage.getItem('lotto-game'); } catch (_) {} labels(); initResults(setGame); initLines(); import('./check.js?v=15').then(m => m.initCheck()).catch(e => console.warn('ticket check', e)); watchDraws(); setGame(game(g) ? g : '658'); requestAnimationFrame(frame); };
+const boot = d => { for (const k in d?.c || {}) if ($(k)) $(k).value = d.c[k]; ballset = d?.c?.set || 1; let g = wanted() || d?.g; try { g ||= localStorage.getItem('lotto-game'); } catch (_) {} labels(); initResults(setGame); initLines(); import('./check.js?v=16').then(m => m.initCheck()).catch(e => console.warn('ticket check', e)); watchDraws(); setGame(game(g) ? g : '658'); requestAnimationFrame(frame); };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ c: cfg(), g: id })); if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 
 // ---------- bottom bar on phones and tablets ----------
