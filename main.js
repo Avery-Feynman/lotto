@@ -29,7 +29,7 @@ $('sets').innerHTML = SETS.map(([n, c], i) => `<button data-s="${i + 1}" style="
 const paintSets = () => { for (const b of $('sets').children) b.setAttribute('aria-pressed', b.dataset.s == ballset); scene?.set(SETS[ballset - 1]?.[1] || '#ffd98a'); };
 
 // ---------- scene ----------
-let scene = null; try { scene = makeScene($('cv')); } catch (e) { $('view').innerHTML = '<p class="soft" style="padding-top:30%">This browser can’t show the 3D machine, but the draw still runs.</p>'; }
+let scene = null; try { scene = makeScene($('cv')); } catch (e) { const p = document.createElement('p'); p.className = 'soft'; p.style.paddingTop = '30%'; p.textContent = 'This browser can’t show the 3D machine, but the draw still runs.'; $('cv').replaceWith(p); } // keep the sound button, which the rest of the page needs
 const mq = matchMedia('(prefers-color-scheme:dark)'), theme = () => { const t = document.documentElement.dataset.theme; scene?.theme(t ? t == 'dark' : mq.matches); };
 mq.addEventListener('change', theme); const mo = new MutationObserver(theme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); theme();
 
