@@ -1,9 +1,9 @@
 // Check a ticket: read a photo of a PCSO ticket on this device, let the visitor fix what was read, then compare with the draw.
 // The photo never leaves the phone. The reader (tesseract.js, in ocr/) loads the first time it's needed and is kept for next time.
-import { GAMES, game, label, fmt, p2, results, manila, nights, night, jackpot, money, num } from './games.js?v=14';
-import { readTicket, wins, PRIZES, NEW_PRIZES, NIGHTS } from './scan.js?v=14';
-import { saveLines } from './lines.js?v=14';
-const $ = i => document.getElementById(i), V = '?v=14';
+import { GAMES, game, label, fmt, p2, results, manila, nights, night, jackpot, money, num } from './games.js?v=15';
+import { readTicket, wins, PRIZES, NEW_PRIZES, NIGHTS } from './scan.js?v=15';
+import { saveLines } from './lines.js?v=15';
+const $ = i => document.getElementById(i), V = '?v=15';
 let g = '642', day = '', lines = [], seen = [], reader = null, busy = false, photo = '';
 
 // ---------- the reader ----------
