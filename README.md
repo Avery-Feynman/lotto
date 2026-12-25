@@ -15,6 +15,9 @@ Unofficial and not connected to PCSO. It can't predict a real draw.
 - `engine.js`: the physics, version 3 (two machines; bounce, grip, spin, and air that the balls slow down)
 - `sound.js`: the blower, ball clicks and chimes, all made in the browser
 - `share.js`: turns saved lines into a picture
+- `check.js`: Check a ticket. Reads a photo of a PCSO ticket on the visitor's device, lets them fix the numbers, and shows what each line won
+- `scan.js`: the ticket reader's own steps (clean the photo, level it, read it three ways and vote, find the lines and draw dates) and the prize rules
+- `ocr/`: tesseract.js 5.1.1 with its English data, loaded only when someone checks a ticket (Apache 2.0). Nothing is sent anywhere
 - `draws/`: every real draw on file, one file per game. From about mid-2008 the balls are in draw order
 - `draws/jackpots.json`: the jackpot and number of winners in each game's last draw
 - `draws/special.json`: jackpots PCSO sets ahead of time, such as the Christmas one, added by hand

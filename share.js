@@ -1,5 +1,5 @@
 // Turns one night's saved lines into a picture to share or save. Drawn in this browser; nothing is uploaded.
-import { game, label, fmt, hits, night, nights, jackpot, special, money } from './games.js?v=13';
+import { game, label, fmt, hits, night, nights, jackpot, special, money } from './games.js?v=14';
 const $ = i => document.getElementById(i), F = '-apple-system,BlinkMacSystemFont,InterV,system-ui,sans-serif'; let file = null, url = '';
 const load = src => new Promise(f => { const m = new Image(); m.onload = () => f(m); m.onerror = () => f(null); m.src = src; });
 

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-title" content="Lotto"><link rel="manifest" href="manifest.webmanifest?v=13"><link rel="apple-touch-icon" sizes="180x180" href="icon-v4-180.png">
+<meta name="apple-mobile-web-app-title" content="Lotto"><link rel="manifest" href="manifest.webmanifest?v=14"><link rel="apple-touch-icon" sizes="180x180" href="icon-v4-180.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Lotto draw machine simulator | Feynman Studio</title>
 <meta name="description" content="A free 3D lottery machine for PCSO 6/42, 6/45, 6/49, 6/55 and 6/58. Run your own draw, see the latest results, and save your lines to check them. Unofficial.">
 <link rel="canonical" href="https://lotto.feynmanstudio.com/">
 <meta property="og:type" content="website"><meta property="og:title" content="Run your own lotto draw"><meta property="og:description" content="Five PCSO games, two clear machines, real physics. Save your lines and see how they did. Unofficial."><meta property="og:url" content="https://lotto.feynmanstudio.com/"><meta property="og:image" content="https://lotto.feynmanstudio.com/share-v3.png"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><link rel="icon" href="icon.svg?v=13" type="image/svg+xml">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><link rel="icon" href="icon.svg?v=14" type="image/svg+xml">
 <style>
 @font-face{font-family:InterV;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#141416);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#66666b,#a1a1a6);--line:light-dark(#d9d9de,#2e2e32);--fill:light-dark(#e8e8ed,#242427);--gold:#ffc21a;--glass:light-dark(#ffffffb8,#1c1c1fb8)}
@@ -48,7 +48,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 </style>
 <main>
 <section class="hero" id="top">
-<header><a href="https://feynmanstudio.com">Feynman Studio</a><nav><a href="#results">Results</a><a href="#lines">Your lines</a><a href="#compare">Compare</a><a href="lab.html">Number lab</a><a href="#tests">Tests</a></nav></header>
+<header><a href="https://feynmanstudio.com">Feynman Studio</a><nav><a href="#results">Results</a><a href="#check">Check a ticket</a><a href="#lines">Your lines</a><a href="#compare">Compare</a><a href="lab.html">Number lab</a><a href="#tests">Tests</a></nav></header>
 <div class="games" id="games" role="group" aria-label="Choose a game"></div>
 <h1>Run your own <span class="gname">6/58</span> draw</h1>
 <p class="sub soft"><span id="nballs">58</span> balls, one stream of air, real physics. Just for fun: it can’t predict PCSO results.</p>
@@ -94,6 +94,43 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <div class="seg" id="view2" role="group" aria-label="Show"><button data-v="past" aria-pressed="true">Past draws</button><button data-v="nums" aria-pressed="false">Number counts</button></div>
 <div id="rcols" data-v="past"><div class="past"><h3>Past draws</h3><div class="flt"><input id="hfind" type="search" placeholder="Aug 2024, or 12 37" aria-label="Find past draws by date or numbers" autocomplete="off"><select id="hyear" aria-label="Year"></select></div><p id="hnote" aria-live="polite"></p><ol id="hist"></ol><button class="btn q" id="hmore">Show more</button></div>
 <div class="nums"><h3>Number counts</h3><div class="seg" id="span" role="group" aria-label="Period"><button data-s="all" aria-pressed="true">All time</button><button data-s="year" aria-pressed="false">This year</button><button data-s="100" aria-pressed="false">Last 100</button></div><div id="ranks"></div><ul id="heat" aria-label="Times each number was drawn"></ul><p class="fine" id="pairs"></p><p class="fine" id="fair"></p><a class="btn q labgo" href="lab.html">Go deeper in the number lab</a></div></div></div></div></section>
+
+<style>
+.ck{padding-block:clamp(56px,9vw,112px)}.ck>.wrap>p{margin-top:16px;max-width:58ch}
+.ckpad{margin-top:30px;background:var(--card);border-radius:28px;padding:clamp(18px,2.6vw,30px);max-width:720px}
+#ckstart{display:grid;gap:14px;justify-items:start}#ckstart.drop{outline:2px dashed var(--soft);outline-offset:6px}
+.ckbtns{display:flex;flex-wrap:wrap;gap:8px;width:100%}.ckbtns label.btn{display:inline-grid;place-items:center;flex:1 1 200px}.ckbtns input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ckbtns label.btn:focus-within{outline:3px solid light-dark(#0071e3,#4da3ff);outline-offset:3px}#cktype{border:0;background:none;padding:8px 0;min-height:44px;font-weight:550;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#cksay{font-size:15.5px;font-weight:550}#cksay:empty{display:none}.ckhow{font-size:14.5px;color:var(--soft)}
+#ckwork{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}#ckwork img,#ckform img{width:96px;height:96px;object-fit:cover;border-radius:16px;background:var(--fill)}
+#ckbar{height:6px;border-radius:9px;background:var(--fill);margin-top:10px;overflow:hidden}#ckbar::before{content:"";display:block;height:100%;width:var(--p,4%);background:var(--ink);border-radius:9px;transition:width .4s}
+#ckstep{font-weight:550}
+#ckform .top{display:flex;gap:14px;align-items:center;margin-bottom:16px}#ckform .top img:not([src]){display:none}#ckread{font-size:15.5px}
+.ckpick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-bottom:14px}.ckpick select{appearance:none;-webkit-appearance:none;width:100%;height:46px;border:0;border-radius:13px;padding:0 34px 0 14px;font-size:16px;font-weight:550;background:linear-gradient(45deg,transparent 50%,var(--soft) 50%) right 19px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--soft) 50%) right 13px center/6px 6px no-repeat,var(--fill);text-overflow:ellipsis}
+.ckl{display:flex;align-items:center;gap:8px;min-height:52px}.ckl b{width:18px;color:var(--soft);font-weight:600}.ckl span{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.ckl input{width:44px;height:44px;border:0;border-radius:50%;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--fill);color:var(--ink);padding:0}
+.ckl input.q{background:#ffd24d;color:#1d1d1f;box-shadow:0 0 0 2px #f0a800}.ckl input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.ckl .x{width:40px;height:44px;border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer}#ckadd{margin-top:6px}
+#ckout{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}#ckout:empty{display:none}#ckout h3{margin:0;font-size:clamp(24px,3vw,30px);font-weight:650;letter-spacing:-.02em}#ckout>p{margin:6px 0 14px;font-size:15.5px}#ckout .fine{font-size:14px;margin-top:14px}
+#ckout .line{flex-wrap:wrap}#ckout .lb{width:18px;color:var(--soft);font-weight:600}#ckout .line .got{margin-left:auto}#ckout .line.win .got{color:light-dark(#a86a00,#ffc21a)}
+.ckacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.ckacts .btn{flex:1 1 200px}#cksaid{margin-top:10px;font-size:15.5px;font-weight:550;min-height:1.5em}
+@media(max-width:480px){.ckpick{grid-template-columns:minmax(0,1fr)}.ckl{gap:4px}.ckl span{gap:3px}.ckl input{width:40px;height:40px;font-size:16px}#ckout .balls{gap:3px}#ckout .balls i{width:30px;height:30px;font-size:13.5px}}
+@media(max-width:374px){.ckl input{width:36px;height:36px;font-size:15px}}
+.ck [hidden]{display:none!important}
+</style>
+<section class="ck" id="check"><div class="wrap">
+<h2>Did your ticket win?</h2>
+<p class="soft">Take a photo of your PCSO ticket. Your phone reads the numbers, you check them, and you see right away what each line won. The photo never leaves your phone.</p>
+<div class="ckpad">
+<div id="ckstart"><div class="ckbtns"><label class="btn">Take a photo<input id="ckcam" type="file" accept="image/*" capture="environment"></label><label class="btn q">Choose a photo<input id="ckfile" type="file" accept="image/*"></label></div>
+<p id="cksay" aria-live="polite"></p><p class="ckhow">Lay the ticket flat in good light, with the numbers filling most of the photo.</p><button id="cktype">Or type the numbers in</button></div>
+<div id="ckwork" hidden><img id="ckpic" alt="Your ticket photo"><div><p id="ckstep" aria-live="polite">Reading your numbers…</p><div id="ckbar"></div></div></div>
+<div id="ckform" hidden><div class="top"><img id="ckpic2" alt=""><p id="ckread" class="soft" aria-live="polite"></p></div>
+<div class="ckpick"><select id="ckgame" aria-label="Game"></select><select id="ckday" aria-label="Draw date"></select></div>
+<div id="cklines"></div><button class="btn q" id="ckadd">Add a line</button>
+<div id="ckout" aria-live="polite"></div>
+<div class="ckacts"><button class="btn" id="cksave" hidden>Save to Your lines</button><button class="btn q" id="ckagain">Check another ticket</button></div><p id="cksaid" aria-live="polite"></p></div>
+</div></div></section>
 
 <style>
 .mine{padding-block:clamp(56px,9vw,112px)}.mine>.wrap>p{margin-top:16px;max-width:60ch}.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);margin-top:34px;align-items:start}
@@ -212,6 +249,6 @@ button,select,summary,a{touch-action:manipulation;-webkit-tap-highlight-color:tr
 #card{border:0;padding:16px;border-radius:30px;background:var(--card);color:var(--ink);width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 30px 80px -20px #000a}#card::backdrop{background:#0009;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#card img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 190px);aspect-ratio:4/5;margin:auto;border-radius:18px;background:#0b0b0d;-webkit-touch-callout:default}#card div{display:flex;gap:8px;margin-top:14px}#card .btn{flex:1;padding:0 12px;white-space:nowrap}#card .btn[hidden]{display:none}#cardsay{font-size:15px;margin-top:10px;text-align:center}#cardsay:empty{display:none}.sh{margin-top:10px;min-height:44px;font-size:15.5px;padding:0 20px}
 </style>
 <dialog id="card" aria-label="Your lines as a picture"><img id="cardimg" alt=""><p id="cardsay" aria-live="polite"></p><div><button class="btn" id="cardgo">Share</button><button class="btn q" id="cardsave">Save</button><button class="btn q" id="cardx">Close</button></div></dialog>
-<nav id="bar" aria-label="Sections"><a href="#top">Machine</a><a href="#results">Results</a><a href="#lines">Lines</a><a href="#compare">Compare</a><a href="lab.html">Lab</a></nav>
-<script src="engine.js?v=13"></script><script type="module" src="main.js?v=13"></script>
+<nav id="bar" aria-label="Sections"><a href="#top">Machine</a><a href="#results">Results</a><a href="#check">Check</a><a href="#lines">Lines</a><a href="lab.html">Lab</a></nav>
+<script src="engine.js?v=14"></script><script type="module" src="main.js?v=14"></script>
 </body></html>

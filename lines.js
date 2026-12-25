@@ -1,7 +1,7 @@
 // The visitor's own lines. They live only in this browser.
-import { game, label, fmt, p2, hits, results, best, manila, nights, night, drawTime } from './games.js?v=13';
-import { balls } from './results.js?v=13';
-import { openCard, initCard } from './share.js?v=13';
+import { game, label, fmt, p2, hits, results, best, manila, nights, night, drawTime } from './games.js?v=14';
+import { balls } from './results.js?v=14';
+import { openCard, initCard } from './share.js?v=14';
 const $ = i => document.getElementById(i), KEY = 'lotto-lines-v1';
 let mine = [], sel = [], id = '658', turn = 0, sets = [];
 const name = l => `${l.g} ${l.d} ${l.n.join('-')}`;
@@ -49,6 +49,11 @@ async function show() {
     const state = s.r ? (top == 6 ? 'All six. Check your ticket with PCSO.' : `Best line: ${top} of 6`) : s.over ? 'No result on file for this night' : s.d < today.day || s.d == today.day && today.hour >= 21 ? 'Waiting for the result' : 'Not drawn yet';
     return `<section><header><h3>${label(s.g)}, ${night(s.d)}</h3><span>${state}</span></header>${s.r ? `<div class="won"><span>Result</span><span class="balls">${balls(s.r.n)}</span></div>` : ''}${s.L.map(l => `<div class="line"><span class="balls">${balls(l.n, s.r?.n)}</span>${s.r ? `<span class="got">${hits(l.n, s.r.n).length} of 6</span>` : ''}<button data-l="${name(l)}" aria-label="Remove ${l.n.join(' ')}">×</button></div>`).join('')}<button class="btn q sh" data-share="${s.d + s.g}">Share as a picture</button></section>`;
   }).join('');
+}
+// Lines from the ticket checker. Returns how many were new, or -1 if the browser won't keep them.
+export function saveLines(g, d, list) {
+  const fresh = list.map(n => [...n].sort((a, b) => a - b)).filter((n, i, all) => all.findIndex(m => m.join() == n.join()) == i && !mine.some(l => l.g == g && l.d == d && l.n.join() == n.join())).map(n => ({ g, d, n })).filter(good);
+  if (!fresh.length) return 0; mine.push(...fresh); const kept = write(); show(); return kept ? fresh.length : -1;
 }
 export function setLinesGame(g) { id = g; sel = []; $('mygame').textContent = label(g); $('typed').placeholder = g == '642' ? '03 11 19 24 36 41' : '08 20 31 37 42 45'; dates(); grid(); }
 export function initLines() {
